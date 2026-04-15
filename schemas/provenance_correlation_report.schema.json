@@ -1,0 +1,184 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://synthetix.local/schemas/provenance_correlation_report.schema.json",
+  "title": "Synthetix Provenance Correlation Report",
+  "type": "object",
+  "required": [
+    "generated_at",
+    "repo",
+    "days_analysed",
+    "summary",
+    "commits"
+  ],
+  "$defs": {
+    "event": {
+      "type": "object",
+      "required": [
+        "event_id",
+        "timestamp",
+        "file_path"
+      ],
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "timestamp": {
+          "type": "string",
+          "minLength": 1
+        },
+        "developer_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "repo_root": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "repo_remote": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "file_path": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": true
+    },
+    "match": {
+      "type": "object",
+      "required": [
+        "event",
+        "file"
+      ],
+      "properties": {
+        "event": {
+          "$ref": "#/$defs/event"
+        },
+        "file": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lineOffset": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "windowSize": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "matchType": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "confidence": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "category": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "commit": {
+      "type": "object",
+      "required": [
+        "sha"
+      ],
+      "properties": {
+        "sha": {
+          "type": "string",
+          "minLength": 1
+        },
+        "author": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "message": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "date": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "filesChanged": {
+          "type": [
+            "array",
+            "integer"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "issueIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "pr": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "matches": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/match"
+          }
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "properties": {
+    "generated_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "repo": {
+      "type": "string",
+      "minLength": 1
+    },
+    "days_analysed": {
+      "type": "integer"
+    },
+    "summary": {
+      "type": "object"
+    },
+    "commits": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/commit"
+      }
+    }
+  },
+  "additionalProperties": true
+}

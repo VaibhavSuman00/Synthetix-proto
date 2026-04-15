@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://synthetix.local/schemas/provenance_event.schema.json",
+  "title": "Synthetix Provenance Event",
+  "type": "object",
+  "required": [
+    "event_id",
+    "timestamp",
+    "file_path"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "timestamp": {
+      "type": "string",
+      "minLength": 1
+    },
+    "developer_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "repo_root": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "repo_remote": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "file_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "languageId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "line_start": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "line_end": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "char_start": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "char_end": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "snippet_hash_raw": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "snippet_hash_normalized": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "snippet_len_chars": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "capture_method": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "capture_confidence": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "snippet_content": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

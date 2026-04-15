@@ -1,0 +1,2157 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Synthetix</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      window.tailwind = window.tailwind || {};
+      window.tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              ink: {
+                950: "#0b1320",
+                900: "#122033",
+                800: "#1b3554",
+              },
+            },
+            boxShadow: {
+              card: "0 0 0 1px rgba(15,23,42,0.06), 0 18px 34px rgba(15,23,42,0.12)",
+            },
+          },
+        },
+      };
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      :root {
+        color-scheme: light;
+      }
+      body {
+        font-family: "Sora", "Avenir Next", "Segoe UI", sans-serif;
+        background:
+          radial-gradient(circle at 8% 3%, rgba(16, 185, 129, 0.17), transparent 32%),
+          radial-gradient(circle at 95% 0%, rgba(245, 158, 11, 0.18), transparent 34%),
+          linear-gradient(140deg, #f1f7ff, #fef9f0);
+      }
+      /* Readability override: keep text contrast high across Tailwind utility variants. */
+      .text-slate-500 { color: #334155 !important; }
+      .text-slate-600 { color: #334155 !important; }
+      .text-slate-700 { color: #1e293b !important; }
+      .text-slate-800 { color: #0f172a !important; }
+      .text-slate-900 { color: #020617 !important; }
+      label, p, span, h1, h2, h3, h4, h5 {
+        -webkit-font-smoothing: antialiased;
+      }
+      input, textarea, select, option {
+        color: #0f172a;
+      }
+      input::placeholder,
+      textarea::placeholder {
+        color: #475569;
+        opacity: 1;
+      }
+      .mono {
+        font-family: "JetBrains Mono", "Menlo", monospace;
+      }
+      .running-glow {
+        animation: runningPulse 1.4s ease-in-out infinite;
+      }
+      @keyframes runningPulse {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.25); }
+        50% { box-shadow: 0 0 0 8px rgba(56, 189, 248, 0.08); }
+      }
+      .btn-dark {
+        background: #122033;
+        border: 1px solid #122033;
+        color: #ffffff;
+      }
+      .btn-dark:hover {
+        background: #1b3554;
+      }
+      .btn-light {
+        background: #f8fafc;
+        border: 1px solid #94a3b8;
+        color: #0f172a;
+      }
+      .btn-light:hover {
+        background: #e2e8f0;
+      }
+      .btn-success {
+        background: #047857;
+        border: 1px solid #047857;
+        color: #ffffff;
+      }
+      .btn-success:hover {
+        background: #059669;
+      }
+      .btn-danger {
+        background: #b91c1c;
+        border: 1px solid #b91c1c;
+        color: #ffffff;
+      }
+      .btn-danger:hover {
+        background: #dc2626;
+      }
+      .mode-btn-active {
+        background: #0f172a;
+        color: #ffffff;
+        border-color: #0f172a;
+      }
+      .log-window {
+        background: #0b1320 !important;
+        color: #eaf2ff !important;
+      }
+      .log-window * {
+        color: #eaf2ff !important;
+      }
+      .log-window::selection {
+        background: #334155;
+        color: #ffffff;
+      }
+      .shell-card {
+        border: 1px solid rgba(148, 163, 184, 0.5);
+        background: rgba(255, 255, 255, 0.92);
+        box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.04), 0 14px 28px rgba(15, 23, 42, 0.09);
+      }
+      .nav-item {
+        width: 100%;
+        text-align: left;
+        border: 1px solid #94a3b8;
+        background: #f8fafc;
+        color: #0f172a;
+        border-radius: 0.6rem;
+        padding: 0.55rem 0.75rem;
+        font-size: 0.78rem;
+        font-weight: 700;
+      }
+      .nav-item:hover {
+        background: #e2e8f0;
+      }
+      .cmdk-backdrop {
+        background: rgba(2, 6, 23, 0.5);
+        backdrop-filter: blur(1px);
+      }
+      .cmdk-panel {
+        border: 1px solid #334155;
+        background: #f8fafc;
+      }
+      .hidden-drawer {
+        display: none;
+      }
+      .nav-peek-hidden {
+        display: none;
+      }
+      .discover-step-btn {
+        border: 1px solid #94a3b8;
+        background: #f8fafc;
+        color: #0f172a;
+      }
+      .discover-step-btn:hover {
+        background: #e2e8f0;
+      }
+      .discover-step-active {
+        border-color: #0f172a;
+        background: #0f172a;
+        color: #ffffff;
+      }
+      .discover-step-done {
+        border-color: #047857;
+        background: #ecfdf5;
+        color: #065f46;
+      }
+      .discover-panel-hidden {
+        display: none;
+      }
+      @media (min-width: 1280px) {
+        #shell-grid {
+          grid-template-columns: 220px minmax(0, 1fr) 320px;
+        }
+        #shell-grid.nav-collapsed {
+          grid-template-columns: minmax(0, 1fr) 320px;
+        }
+        #shell-grid.drawer-collapsed {
+          grid-template-columns: 220px minmax(0, 1fr);
+        }
+        #shell-grid.nav-collapsed.drawer-collapsed {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      .bg-ink-950 {
+        background: #0b1320 !important;
+      }
+      .text-slate-200 {
+        color: #e5edf8 !important;
+      }
+      .brand-logo-img {
+        width: 100%;
+        max-width: 280px;
+        border-radius: 0.75rem;
+        border: 1px solid #334155;
+        background: #0b1320;
+        object-fit: cover;
+      }
+      .brand-logo-wordmark {
+        height: 42px;
+        width: auto;
+        border-radius: 0.55rem;
+        border: 1px solid #334155;
+        background: #0b1320;
+        object-fit: cover;
+      }
+      .graph-canvas-shell {
+        border: 1px solid #cbd5e1;
+        border-radius: 0.75rem;
+        background: linear-gradient(180deg, #f8fafc, #eef2ff);
+      }
+      .graph-canvas {
+        width: 100%;
+        height: 360px;
+        display: block;
+      }
+      .graph-node {
+        cursor: pointer;
+      }
+      .graph-node-label {
+        font-size: 10px;
+        fill: #0f172a;
+        pointer-events: none;
+      }
+      .graph-edge {
+        stroke: #94a3b8;
+        stroke-opacity: 0.72;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen text-slate-900">
+    <div class="mx-auto w-full max-w-[1920px] p-4 lg:p-6">
+      <div id="shell-grid" class="grid gap-4 xl:grid-cols-[220px_minmax(0,1fr)_320px]">
+        <aside id="nav-rail" class="shell-card rounded-2xl p-4">
+          <div class="mb-3 flex items-center justify-between gap-2">
+            <p class="text-[11px] font-semibold uppercase tracking-[0.15em] text-slate-700">Navigation</p>
+            <button id="nav-rail-toggle-inline" class="btn-light rounded-md px-2 py-1 text-[11px] font-semibold">Hide</button>
+          </div>
+          <button id="brand-home-btn" type="button" title="Back to main page" class="block w-full rounded-lg text-left focus:outline-none focus:ring-2 focus:ring-ink-800">
+            <img
+              id="brand-logo-sidebar"
+              class="brand-logo-img"
+              src="/assets/synthetix-logo.png"
+              alt="Synthetix logo"
+            />
+          </button>
+          <p class="mono text-[11px] uppercase tracking-[0.2em] text-ink-800">Synthetix</p>
+          <h1 class="mt-1 text-2xl font-semibold text-ink-950">Control Plane</h1>
+          <p class="mt-2 text-xs text-slate-700">Context-first delivery orchestration</p>
+          <nav class="mt-4 grid gap-2">
+            <button id="nav-home" class="nav-item mode-btn-active">Dashboards</button>
+            <button id="nav-work" class="nav-item">Discover</button>
+            <button id="nav-code-intel" class="nav-item">Code Intelligence</button>
+            <button id="nav-team" class="nav-item">Agents</button>
+            <button id="nav-estimates" class="nav-item">Estimates</button>
+            <button id="nav-build" class="nav-item">Build</button>
+            <button id="nav-history" class="nav-item">Verify</button>
+            <button id="nav-settings" class="nav-item">Settings</button>
+          </nav>
+          <div class="mt-5 rounded-xl border border-slate-300 bg-slate-50 p-3">
+            <p class="text-[11px] font-semibold uppercase tracking-[0.15em] text-slate-700">Command palette</p>
+            <button id="cmd-palette-btn" class="btn-dark mt-2 w-full rounded-lg px-3 py-1.5 text-xs font-semibold">Open (Ctrl+K)</button>
+          </div>
+        </aside>
+
+        <section class="min-w-0 space-y-4">
+          <header class="shell-card rounded-2xl px-4 py-3">
+            <div class="grid gap-2 xl:grid-cols-[170px_170px_minmax(0,1fr)_180px_auto_auto_auto]">
+              <select id="workspace-selector" title="Workspaces isolate data, integrations, and policy packs per client." aria-label="Workspace" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-900">
+                <option value="">Select a workspace</option>
+                <option>ACME Workspace</option>
+                <option>Default Workspace</option>
+              </select>
+              <select id="project-selector" title="Filter views to a single project. Tasks remain visible when linked to the project." aria-label="Project" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-900">
+                <option value="">All work</option>
+                <option>Synthetix Core</option>
+                <option>Modernization Lane</option>
+              </select>
+              <input id="global-search" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900" placeholder="Search work items, runs, services, artifacts, and evidence..." />
+              <select id="perspective-switcher" title="Perspectives adjust default views and detail level based on role." aria-label="Perspective" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-900">
+                <option value="executive">Executive</option>
+                <option value="delivery">Delivery</option>
+                <option value="engineering">Engineering</option>
+                <option value="security">Security</option>
+              </select>
+              <button id="notifications-btn" class="btn-light rounded-lg px-3 py-2 text-xs font-semibold">Notifications</button>
+              <button id="context-drawer-toggle" class="btn-light rounded-lg px-3 py-2 text-xs font-semibold">Show Intelligence Drawer</button>
+              <button id="user-menu-btn" class="btn-light rounded-lg px-3 py-2 text-xs font-semibold">User</button>
+            </div>
+            <p id="global-search-status" class="mt-2 text-xs text-slate-700"></p>
+          </header>
+
+          <main id="center-content" class="flex flex-col gap-5">
+      <header class="rounded-2xl border border-slate-300/70 bg-white/90 p-5 shadow-card backdrop-blur">
+        <div class="flex flex-col gap-3">
+          <div>
+            <p class="mono text-xs uppercase tracking-[0.2em] text-ink-800">Synthetix Agent Swarm</p>
+            <div class="mt-1 flex flex-wrap items-center gap-3">
+              <h1 class="text-3xl font-semibold text-ink-950 lg:text-4xl">Synthetix</h1>
+              <img
+                id="brand-logo-hero"
+                class="brand-logo-wordmark"
+                src="/assets/synthetix-logo.png"
+                alt="Synthetix logo"
+              />
+            </div>
+            <p class="mt-2 max-w-4xl text-sm text-slate-700">
+              Multi-agent software delivery workspace with persona-driven teams, live execution, and reusable task history.
+            </p>
+          </div>
+        </div>
+      </header>
+
+      <section id="home-screen" class="rounded-2xl border border-slate-300/70 bg-white/90 p-6 shadow-card backdrop-blur">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="dashboard-title" class="text-xl font-semibold text-ink-950">Project runs</h2>
+          <p id="dashboard-subtitle" class="text-xs text-slate-700">Recent run history across projects.</p>
+        </div>
+        <div id="dashboard-runs-list" class="mt-4 rounded-xl border border-slate-300 bg-slate-50 p-4"></div>
+        <div class="mt-4 grid gap-3 md:grid-cols-4">
+          <button id="home-work-btn" class="rounded-xl border border-slate-300 bg-sky-50 p-4 text-left text-slate-900 hover:border-sky-400">
+            <p class="text-sm font-semibold">Start system ingestion</p>
+            <p class="mt-1 text-xs text-slate-700">Launch system ingestion and context generation.</p>
+          </button>
+          <button id="home-codeintel-btn" class="rounded-xl border border-slate-300 bg-indigo-50 p-4 text-left text-slate-900 hover:border-indigo-400">
+            <p class="text-sm font-semibold">Code Intelligence</p>
+            <p class="mt-1 text-xs text-slate-700">Scan a live repo, overlay provenance, and inspect hotspots.</p>
+          </button>
+          <button id="home-team-btn" class="rounded-xl border border-slate-300 bg-emerald-50 p-4 text-left text-slate-900 hover:border-emerald-400">
+            <p class="text-sm font-semibold">Agents</p>
+            <p class="mt-1 text-xs text-slate-700">Create teams, assign stages, and manage agent personas.</p>
+          </button>
+          <button id="home-history-btn" class="rounded-xl border border-slate-300 bg-amber-50 p-4 text-left text-slate-900 hover:border-amber-400">
+            <p class="text-sm font-semibold">Verify Outcomes</p>
+            <p class="mt-1 text-xs text-slate-700">Open evidence packs and traceability records.</p>
+          </button>
+        </div>
+      </section>
+
+      <section id="work-screen" class="hidden grid gap-5 xl:grid-cols-[390px_1fr]">
+        <aside id="work-config-panel" class="hidden rounded-2xl border border-slate-300/70 bg-white/90 p-4 shadow-card backdrop-blur">
+          <h2 class="text-lg font-semibold text-ink-950">Build Controls</h2>
+
+          <div class="mt-3 grid gap-3">
+            <div>
+              <label class="mb-1 block text-xs uppercase tracking-[0.16em] text-slate-600">Provider</label>
+              <select id="provider" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-ink-800">
+                <option value="anthropic">Anthropic (Claude)</option>
+                <option value="openai">OpenAI (GPT)</option>
+              </select>
+            </div>
+            <div>
+              <label class="mb-1 block text-xs uppercase tracking-[0.16em] text-slate-600">Model</label>
+              <input id="model" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-ink-800" value="claude-sonnet-4-20250514" />
+            </div>
+            <p class="rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-700">
+              LLM keys are managed in <strong>Settings → LLM credentials</strong>. Build uses the saved key for the selected provider.
+            </p>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="mb-1 block text-xs uppercase tracking-[0.16em] text-slate-600">Temp</label>
+                <input id="temperature" type="number" min="0" max="1" step="0.05" value="0.3" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-ink-800" />
+              </div>
+              <div>
+                <label class="mb-1 block text-xs uppercase tracking-[0.16em] text-slate-600">Sub-agents</label>
+                <input id="parallel-agents" type="number" min="1" max="8" value="5" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-ink-800" />
+              </div>
+            </div>
+            <div>
+              <label class="mb-1 block text-xs uppercase tracking-[0.16em] text-slate-600">Max Retries</label>
+              <input id="max-retries" type="number" min="0" max="5" value="2" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-ink-800" />
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="human-approval" type="checkbox" class="h-4 w-4 rounded border-slate-300 text-ink-900 focus:ring-ink-800" />
+              <label for="human-approval" class="text-sm text-slate-700">Require human approval at each stage</label>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="strict-security-mode" type="checkbox" class="h-4 w-4 rounded border-slate-300 text-ink-900 focus:ring-ink-800" />
+              <label for="strict-security-mode" class="text-sm text-slate-700" title="Applies stricter policy gates and blocks on critical security findings unless explicitly approved.">Strict security mode</label>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="live-deploy" type="checkbox" checked class="h-4 w-4 rounded border-slate-300 text-ink-900 focus:ring-ink-800" />
+              <label for="live-deploy" class="text-sm text-slate-700" title="Runs real Docker/cloud deployment commands during deployment stage instead of documentation-only output.">Enable actual deployment execution</label>
+            </div>
+            <div>
+              <label class="mb-1 block text-xs uppercase tracking-[0.16em] text-slate-600">Deployment Target</label>
+              <select id="deployment-target" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-ink-800">
+                <option value="local">Local Docker</option>
+                <option value="cloud">Cloud</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="enable-cloud-promotion" type="checkbox" class="h-4 w-4 rounded border-slate-300 text-ink-900 focus:ring-ink-800" />
+              <label for="enable-cloud-promotion" class="text-sm text-slate-700">Enable cloud promotion for this run</label>
+            </div>
+            <p class="-mt-1 text-xs text-slate-700">Default policy is local-first. Keep cloud promotion disabled until you explicitly approve migration.</p>
+            <div id="cloud-config-box" class="hidden rounded-lg border border-slate-300 bg-slate-50 p-2">
+              <p class="mb-2 text-xs font-semibold text-slate-700">Cloud Deployment Details</p>
+              <div class="grid grid-cols-1 gap-2">
+                <select id="cloud-platform" class="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900">
+                  <option value="">Select platform</option>
+                  <option value="aws">AWS</option>
+                  <option value="azure">Azure</option>
+                  <option value="gcp">GCP</option>
+                </select>
+                <input id="cloud-region" class="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="Region (e.g. us-east-1)" />
+                <input id="cloud-service-name" class="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="Service/App name" />
+                <input id="cloud-project-id" class="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="GCP Project ID" />
+                <input id="cloud-resource-group" class="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="Azure Resource Group" />
+                <input id="cloud-subscription-id" class="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="Azure Subscription ID (optional)" />
+                <input id="cloud-power" class="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="AWS Lightsail power (nano|micro|small)" />
+                <input id="cloud-scale" class="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="AWS Lightsail scale (1,2,3...)" />
+                <input id="cloud-credentials" class="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="Credentials ref (env:..., profile:..., file:...)" />
+                <textarea id="cloud-extra" rows="3" class="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="Extra params key=value (one per line)"></textarea>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="cluster-name" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-ink-800" value="agent-pipeline" placeholder="Cluster name" />
+              <input id="namespace" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-ink-800" value="agent-app" placeholder="Namespace" />
+            </div>
+            <input id="deploy-output-dir" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-ink-800" value="./deploy_output" placeholder="Deploy output dir" />
+          </div>
+
+          <div class="mt-5 rounded-xl border border-slate-300 bg-slate-50 p-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-semibold text-ink-950">Assigned Delivery Team</h3>
+              <button id="work-refresh-teams" class="btn-light rounded-md px-2 py-1 text-xs font-semibold">Refresh</button>
+            </div>
+            <div class="mt-2 flex gap-2">
+              <select id="work-team-select" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-xs text-slate-900"></select>
+              <button id="work-suggest-team" class="btn-dark rounded-lg px-3 py-2 text-xs font-semibold">Suggest</button>
+            </div>
+            <div class="mt-2 flex gap-2">
+              <button id="work-open-team-builder" class="btn-light rounded-lg px-3 py-1.5 text-xs font-semibold">Open Team Builder</button>
+              <button id="work-apply-team" class="btn-light rounded-lg px-3 py-1.5 text-xs font-semibold">Apply Team</button>
+            </div>
+            <p id="work-team-reason" class="mt-2 text-xs text-slate-700"></p>
+            <div id="work-team-roster" class="mt-2 grid gap-2"></div>
+          </div>
+
+          <div class="mt-5 border-t border-slate-300/80 pt-4">
+            <h3 class="text-sm font-semibold text-ink-950">Active Runs</h3>
+            <div class="mt-2 flex gap-2">
+              <select id="run-history" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900"></select>
+              <button id="load-run" class="btn-dark rounded-lg px-3 py-2 text-xs font-semibold">Load</button>
+            </div>
+            <button id="refresh-run-history" class="btn-light mt-2 rounded-lg px-3 py-1.5 text-xs font-semibold">Refresh History</button>
+          </div>
+        </aside>
+
+        <section class="rounded-2xl border border-slate-300/70 bg-white/90 p-4 shadow-card backdrop-blur">
+          <div id="work-intake-step">
+            <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-600">Discover | Step 1 of 2</p>
+            <h2 class="mt-1 text-lg font-semibold text-ink-950">System ingestion</h2>
+            <p class="mt-1 text-xs text-slate-700">Build a canonical system model, extract repo conventions, and generate a health baseline.</p>
+            <div class="mt-2 grid gap-2 sm:grid-cols-5">
+              <button id="discover-step-connect" class="discover-step-btn rounded-md px-2 py-1.5 text-left text-[11px] font-semibold">1. Connect</button>
+              <button id="discover-step-landscape" class="discover-step-btn rounded-md px-2 py-1.5 text-left text-[11px] font-semibold">2. Landscape</button>
+              <button id="discover-step-scope" class="discover-step-btn rounded-md px-2 py-1.5 text-left text-[11px] font-semibold">3. Define Scope</button>
+              <button id="discover-step-scan" class="discover-step-btn rounded-md px-2 py-1.5 text-left text-[11px] font-semibold">4. Scan</button>
+              <button id="discover-step-results" class="discover-step-btn rounded-md px-2 py-1.5 text-left text-[11px] font-semibold">5. Results</button>
+            </div>
+            <p id="discover-step-status" class="mt-2 text-[11px] text-slate-700">Current: Connect</p>
+
+            <div id="discover-connect-panel" class="mt-3 rounded-xl border border-slate-300 bg-slate-50 p-3">
+              <h3 class="text-sm font-semibold text-ink-950">Connect sources</h3>
+              <p class="mt-1 text-xs text-slate-700">Detect greenfield vs brownfield and configure connected systems.</p>
+              <div class="mt-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800">
+                This connection is configured for read-only analysis. Write access can be enabled later for PR creation only.
+              </div>
+              <div class="mt-2 grid gap-2 sm:grid-cols-[220px_1fr_auto] sm:items-center">
+                <label class="text-xs uppercase tracking-[0.16em] text-slate-600">Project Context</label>
+                <select id="project-state-mode" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900">
+                  <option value="auto" selected>Auto Detect</option>
+                  <option value="brownfield">Brownfield</option>
+                  <option value="greenfield">Greenfield</option>
+                </select>
+                <button id="detect-project-state" class="btn-light rounded-lg px-3 py-2 text-xs font-semibold">Detect</button>
+              </div>
+              <div id="project-state-result" class="mt-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800">State: pending detection (choose auto detect, greenfield, or brownfield)</div>
+
+              <div id="brownfield-integrations" class="mt-3 hidden rounded-lg border border-slate-300 bg-white p-3">
+                <p class="text-xs font-semibold uppercase tracking-[0.14em] text-slate-700">Brownfield Integrations</p>
+                <div class="mt-2 grid gap-2 sm:grid-cols-2">
+                  <div>
+                    <label class="mb-1 block text-[11px] uppercase tracking-[0.12em] text-slate-600">Discovery Source</label>
+                    <select id="bf-source-mode" class="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900">
+                      <option value="repo_scan">Connect Repo (Git)</option>
+                      <option value="evidence">Import Analysis Outputs</option>
+                      <option value="hybrid">Hybrid (Repo + imported outputs)</option>
+                      <option value="manual">Paste or upload legacy code</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="mb-1 block text-[11px] uppercase tracking-[0.12em] text-slate-600">Evidence Output Target</label>
+                    <select id="bf-evidence-output-target" class="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900">
+                      <option value="deliverable_pack_only" selected>Deliverable pack only</option>
+                      <option value="build_target">Build-enabled output</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="mt-2 grid gap-2 sm:grid-cols-2">
+                  <div>
+                    <label class="mb-1 block text-[11px] uppercase tracking-[0.12em] text-slate-600">Source code repository</label>
+                    <select id="bf-repo-provider" class="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900">
+                      <option value="">Select</option>
+                      <option value="github">GitHub</option>
+                      <option value="gitlab">GitLab</option>
+                      <option value="bitbucket">Bitbucket</option>
+                      <option value="azuredevops">Azure DevOps</option>
+                      <option value="other">Other</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="mb-1 block text-[11px] uppercase tracking-[0.12em] text-slate-600">Repo URL</label>
+                    <input id="bf-repo-url" class="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="https://github.com/org/repo" />
+                  </div>
+                  <div>
+                    <label class="mb-1 block text-[11px] uppercase tracking-[0.12em] text-slate-600">Issue management</label>
+                    <select id="bf-issue-provider" class="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900">
+                      <option value="">None (optional)</option>
+                      <option value="jira">Jira</option>
+                      <option value="linear">Linear</option>
+                      <option value="azureboards">Azure Boards</option>
+                      <option value="other">Other</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="mb-1 block text-[11px] uppercase tracking-[0.12em] text-slate-600">Issue project / board</label>
+                    <input id="bf-issue-project" class="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="BANK-CORE / Team Board" />
+                  </div>
+                  <div>
+                    <label class="mb-1 block text-[11px] uppercase tracking-[0.12em] text-slate-600">Documentation source (optional)</label>
+                    <input id="bf-docs-url" class="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="Confluence/Notion URL" />
+                  </div>
+                  <div class="flex items-center gap-2 pt-5">
+                    <input id="bf-runtime-telemetry" type="checkbox" class="h-4 w-4 rounded border-slate-300 text-ink-900" />
+                    <label for="bf-runtime-telemetry" class="text-xs text-slate-700">Enable runtime telemetry (optional, staging)</label>
+                  </div>
+                </div>
+                <div id="bf-evidence-panel" class="mt-3 rounded-lg border border-slate-300 bg-slate-50 p-2 hidden">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-700">Imported Analysis Evidence</p>
+                      <p class="mt-1 text-[11px] text-slate-700">Upload VBDepend, X-Analysis, Fresche, or custom analysis exports. ZIP bundles are supported.</p>
+                    </div>
+                    <div class="flex gap-2">
+                      <input id="bf-evidence-files" type="file" class="hidden" multiple accept=".pdf,.csv,.json,.html,.htm,.txt,.zip" />
+                      <button id="bf-upload-evidence" class="btn-light rounded-md px-2.5 py-1.5 text-[11px] font-semibold">Upload Analysis</button>
+                    </div>
+                  </div>
+                  <p id="bf-evidence-status" class="mt-2 text-[11px] text-slate-700">No imported analysis bundle uploaded.</p>
+                  <div id="bf-evidence-preview" class="mt-2 max-h-72 overflow-auto rounded-md border border-slate-300 bg-white p-2 text-[11px] text-slate-900">
+                    <p class="text-slate-700">Upload one or more analysis reports to create an evidence bundle and coverage profile.</p>
+                  </div>
+                  <div class="mt-2 flex items-center gap-2">
+                    <input id="bf-evidence-accept-risk" type="checkbox" class="h-4 w-4 rounded border-slate-300 text-ink-900" />
+                    <label for="bf-evidence-accept-risk" class="text-xs text-slate-700">Accept low evidence coverage risk for build-enabled output</label>
+                  </div>
+                </div>
+                <div class="mt-3 rounded-lg border border-slate-300 bg-slate-50 p-2">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <button id="bf-load-github-tree" class="btn-light rounded-md px-2.5 py-1.5 text-[11px] font-semibold">Load repo tree</button>
+                    <span id="bf-github-tree-status" class="text-[11px] text-slate-700">No repository tree loaded.</span>
+                  </div>
+                  <div id="bf-github-tree-preview" class="mt-2 max-h-56 overflow-auto rounded-md border border-slate-300 bg-white p-2 text-[11px] text-slate-900">
+                    <p class="text-slate-700">Enter a GitHub repository URL and click <strong>Load repo tree</strong> to preview folders and files.</p>
+                  </div>
+                </div>
+                <div class="mt-3 rounded-lg border border-slate-300 bg-slate-50 p-2">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <button id="bf-load-linear-issues" class="btn-light rounded-md px-2.5 py-1.5 text-[11px] font-semibold">Load issues</button>
+                    <span id="bf-linear-issues-status" class="text-[11px] text-slate-700">No issue list loaded.</span>
+                  </div>
+                  <div id="bf-linear-issues-preview" class="mt-2 max-h-56 overflow-auto rounded-md border border-slate-300 bg-white p-2 text-[11px] text-slate-900">
+                    <p class="text-slate-700">Issue tracker is optional. If configured, click <strong>Load issues</strong> to preview linked work items.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div id="greenfield-integrations" class="mt-3 hidden rounded-lg border border-slate-300 bg-white p-3">
+                <p class="text-xs font-semibold uppercase tracking-[0.14em] text-slate-700">Greenfield Integrations</p>
+                <div class="mt-2 grid gap-2 sm:grid-cols-2">
+                  <div>
+                    <label class="mb-1 block text-[11px] uppercase tracking-[0.12em] text-slate-600">Target Repo Provider</label>
+                    <select id="gf-repo-destination" class="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900">
+                      <option value="">Select</option>
+                      <option value="github">GitHub</option>
+                      <option value="gitlab">GitLab</option>
+                      <option value="bitbucket">Bitbucket</option>
+                      <option value="azuredevops">Azure DevOps</option>
+                      <option value="local">Local only</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="mb-1 block text-[11px] uppercase tracking-[0.12em] text-slate-600">Target Repo URL/Path</label>
+                    <input id="gf-repo-target" class="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="https://... or /path/to/repo" />
+                  </div>
+                  <div>
+                    <label class="mb-1 block text-[11px] uppercase tracking-[0.12em] text-slate-600">Tracker</label>
+                    <select id="gf-tracker-provider" class="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900">
+                      <option value="none">None (optional)</option>
+                      <option value="jira">Jira</option>
+                      <option value="linear">Linear</option>
+                      <option value="azureboards">Azure Boards</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="mb-1 block text-[11px] uppercase tracking-[0.12em] text-slate-600">Tracker Project/Team</label>
+                    <input id="gf-tracker-project" class="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="NEWAPP / Platform Team" />
+                  </div>
+                  <div class="flex items-center gap-2 pt-5">
+                    <input id="gf-save-generated" type="checkbox" checked class="h-4 w-4 rounded border-slate-300 text-ink-900" />
+                    <label for="gf-save-generated" class="text-xs text-slate-700">Save generated codebase to target repo</label>
+                  </div>
+                  <div class="flex items-center gap-2 pt-5">
+                    <input id="gf-read-write-tracker" type="checkbox" checked class="h-4 w-4 rounded border-slate-300 text-ink-900" />
+                    <label for="gf-read-write-tracker" class="text-xs text-slate-700">Enable tracker read/write (Jira/Linear)</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="discover-landscape-step-panel" class="discover-panel-hidden mt-3 rounded-xl border border-slate-300 bg-slate-50 p-3">
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-semibold text-ink-950">Landscape</h3>
+                  <p class="mt-1 text-xs text-slate-700">Run a fast, deterministic repository MRI before you lock scope. This separates repo context from the later deep analysis.</p>
+                </div>
+                <button id="discover-run-analyst-brief-landscape" class="btn-light rounded-md px-2 py-1 text-[11px] font-semibold">Refresh Landscape</button>
+              </div>
+              <div id="discover-scope-guidance" class="mt-2 rounded-md border border-slate-300 bg-white p-2 text-[11px] text-slate-700">
+                Landscape-guided scope decisions will appear here after the analyst brief runs.
+              </div>
+              <div class="mt-2 flex flex-wrap gap-2">
+                <button id="discover-open-landscape-step-results" class="btn-light rounded-lg px-3 py-1.5 text-xs font-semibold">Open Results Landscape View</button>
+                <button id="discover-export-landscape-step" class="btn-light rounded-lg px-3 py-1.5 text-xs font-semibold">Download Landscape Report</button>
+                <button id="discover-export-component-inventory-step" class="btn-light rounded-lg px-3 py-1.5 text-xs font-semibold">Export Component Inventory</button>
+                <button id="discover-export-track-plan-step" class="btn-light rounded-lg px-3 py-1.5 text-xs font-semibold">Export Track Plan</button>
+              </div>
+              <div id="discover-landscape-step-content" class="mt-2 text-xs text-slate-800"></div>
+            </div>
+
+            <div id="discover-scope-panel" class="discover-panel-hidden mt-3">
+              <div class="mb-2 grid gap-2 sm:grid-cols-[220px_1fr] sm:items-center">
+                <label class="text-xs uppercase tracking-[0.16em] text-slate-600">Task Type</label>
+                <select id="task-type" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-ink-800">
+                  <option value="business_objectives">Business Challenge</option>
+                  <option value="code_modernization">Code Modernization</option>
+                  <option value="database_conversion">Database Conversion</option>
+                </select>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <label class="mb-1 block text-xs uppercase tracking-[0.16em] text-slate-600">Business Challenge</label>
+                <div class="flex gap-2">
+                  <input id="objectives-file" type="file" class="hidden" accept=".txt,.md,.json,.yaml,.yml,.csv" />
+                  <button id="upload-objectives" class="btn-light rounded-lg px-3 py-1.5 text-xs font-semibold">Upload</button>
+                </div>
+              </div>
+              <textarea id="objectives" rows="6" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900 outline-none focus:border-ink-800" placeholder="Describe your business challenge in natural language..."></textarea>
+
+              <div class="mt-3 rounded-lg border border-slate-300 bg-white p-3">
+                <h4 class="text-sm font-semibold text-ink-950">Domain Pack</h4>
+                <p class="mt-1 text-[11px] text-slate-700">Select a built-in domain pack or add a custom JSON pack that the Analyst must use.</p>
+                <div class="mt-2 grid gap-2 sm:grid-cols-3">
+                  <div>
+                    <label class="mb-1 block text-[11px] uppercase tracking-[0.12em] text-slate-600">Pack Selection</label>
+                    <select id="domain-pack-select" class="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900">
+                      <option value="auto" selected>Auto-detect from objective</option>
+                      <option value="banking-core-v1">Banking Core Domain Pack</option>
+                      <option value="software-general-v1">General Software Domain Pack</option>
+                      <option value="custom">Custom Domain Pack (JSON)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="mb-1 block text-[11px] uppercase tracking-[0.12em] text-slate-600">Jurisdiction</label>
+                    <select id="domain-jurisdiction" class="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900">
+                      <option value="AUTO" selected>Auto detect</option>
+                      <option value="GLOBAL">Global</option>
+                      <option value="US">US</option>
+                      <option value="EU">EU</option>
+                      <option value="UK">UK</option>
+                      <option value="MAS">MAS (Singapore)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="mb-1 block text-[11px] uppercase tracking-[0.12em] text-slate-600">Data Classification</label>
+                    <input id="domain-data-classification" class="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="PII, PCI, PHI, INTERNAL" />
+                  </div>
+                </div>
+                <div id="custom-domain-pack-panel" class="mt-2 hidden">
+                  <div class="flex items-center justify-between gap-2">
+                    <label class="mb-1 block text-[11px] uppercase tracking-[0.12em] text-slate-600">Custom Domain Pack JSON</label>
+                    <div class="flex gap-2">
+                      <input id="domain-pack-file" type="file" class="hidden" accept=".json" />
+                      <button id="upload-domain-pack" class="btn-light rounded-lg px-3 py-1.5 text-xs font-semibold">Upload JSON</button>
+                    </div>
+                  </div>
+                  <textarea id="domain-pack-json" rows="8" class="mono w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-900" placeholder='{"id":"payments-specialist-v1","name":"Payments Specialist Pack","version":"1.0.0","ontology":{"framework":"BIAN","capabilities":[...]}}'></textarea>
+                </div>
+                <p id="domain-pack-status" class="mt-2 text-[11px] text-slate-700">Using automatic domain-pack selection.</p>
+              </div>
+
+              <div id="modernization-panel" class="mt-3 hidden">
+                <label class="mb-1 block text-xs uppercase tracking-[0.16em] text-slate-600">Target Modernization Language</label>
+                <select id="modernization-language" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-ink-800">
+                  <option value="Python" selected>Python</option>
+                  <option value="Node.js">Node.js</option>
+                  <option value="TypeScript">TypeScript</option>
+                  <option value="Go">Go</option>
+                  <option value="Java">Java</option>
+                  <option value="C#">C#</option>
+                  <option value="Rust">Rust</option>
+                </select>
+
+                <div class="mt-2">
+                  <label class="mb-1 block text-xs uppercase tracking-[0.16em] text-slate-600">Legacy Source Input Mode</label>
+                  <select id="modernization-source-mode" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-ink-800">
+                    <option value="manual" selected>Paste or upload legacy code</option>
+                    <option value="repo_scan">Scan connected GitHub repository</option>
+                    <option value="evidence">Import analysis outputs</option>
+                    <option value="hybrid">Hybrid (repo + imported outputs)</option>
+                  </select>
+                  <p id="modernization-source-help" class="mt-1 text-[11px] text-slate-700">Use pasted/uploaded code when migrating a specific legacy file or module.</p>
+                </div>
+
+                <div id="modernization-manual-inputs">
+                  <div class="mt-2 flex items-center justify-between gap-2">
+                    <label class="mb-1 mt-2 block text-xs uppercase tracking-[0.16em] text-slate-600">Legacy Source Code</label>
+                    <div class="flex gap-2">
+                      <input id="legacy-file" type="file" class="hidden" accept=".asp,.aspx,.txt,.vb,.cs,.js,.py,.java,.go" />
+                      <button id="upload-legacy" class="btn-light rounded-lg px-3 py-1.5 text-xs font-semibold">Upload</button>
+                    </div>
+                  </div>
+                  <textarea id="legacy-code" rows="8" class="mono w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-xs text-slate-900 outline-none focus:border-ink-800" placeholder="Paste or upload legacy code for modernization..."></textarea>
+                </div>
+
+                <div class="mt-3 rounded-lg border border-slate-300 bg-white p-3 text-xs text-slate-800">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <p class="font-semibold text-ink-950">Analyst functionality understanding</p>
+                    <button id="discover-run-analyst-brief" class="btn-light rounded-md px-2 py-1 text-[11px] font-semibold">Run analyst brief</button>
+                  </div>
+                  <p id="discover-analyst-brief-status" class="mt-1 text-[11px] text-slate-700">Waiting for Landscape analysis of the connected source code.</p>
+                  <div id="discover-analyst-brief-preview" class="mt-2 max-h-64 overflow-auto rounded-md border border-slate-300 bg-slate-50 p-2 text-[11px] text-slate-900">
+                    Analyst summary will appear here after the Landscape scan runs.
+                  </div>
+                </div>
+              </div>
+
+              <div id="database-panel" class="mt-3">
+                <div class="grid gap-2 sm:grid-cols-2">
+                  <div>
+                    <label class="mb-1 block text-xs uppercase tracking-[0.16em] text-slate-600">Source Database (Optional)</label>
+                    <select id="db-source" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-ink-800">
+                      <option value="">Select source</option>
+                      <option value="Microsoft Access">Microsoft Access (.mdb/.accdb)</option>
+                      <option value="SQL Server">SQL Server</option>
+                      <option value="Oracle">Oracle</option>
+                      <option value="MySQL">MySQL</option>
+                      <option value="PostgreSQL">PostgreSQL</option>
+                      <option value="SQLite">SQLite</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="mb-1 block text-xs uppercase tracking-[0.16em] text-slate-600">Target Database (Optional)</label>
+                    <select id="db-target" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-ink-800">
+                      <option value="">Select target</option>
+                      <option value="PostgreSQL">PostgreSQL</option>
+                      <option value="MySQL">MySQL</option>
+                      <option value="SQL Server">SQL Server</option>
+                      <option value="Oracle">Oracle</option>
+                      <option value="SQLite">SQLite</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="mt-2 flex items-center justify-between gap-2">
+                  <label class="mb-1 mt-2 block text-xs uppercase tracking-[0.16em] text-slate-600">Legacy Schema / SQL (Optional Context)</label>
+                  <div class="flex gap-2">
+                    <input id="db-file" type="file" class="hidden" accept=".sql,.txt,.ddl,.md,.mdb,.accdb" />
+                    <button id="upload-db" class="btn-light rounded-lg px-3 py-1.5 text-xs font-semibold">Upload</button>
+                  </div>
+                </div>
+                <p id="db-upload-status" class="mt-1 text-[11px] text-slate-700">Upload SQL/DDL text or Microsoft Access files (.mdb/.accdb).</p>
+                <textarea id="db-schema" rows="8" class="mono w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-xs text-slate-900 outline-none focus:border-ink-800" placeholder="Paste legacy schema, DDL, or migration source SQL..."></textarea>
+              </div>
+            </div>
+
+            <div id="discover-scan-panel" class="discover-panel-hidden mt-3 rounded-xl border border-slate-300 bg-slate-50 p-3">
+              <h3 class="text-sm font-semibold text-ink-950">Scanning system</h3>
+              <p class="mt-1 text-xs text-slate-700">We’re generating canonical artifacts used by all downstream agents, including database archaeology outputs.</p>
+              <div class="mt-2 grid gap-2 sm:grid-cols-4">
+                <div class="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-[11px] text-slate-800"><strong>Structural discovery</strong> → System context model</div>
+                <div class="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-[11px] text-slate-800"><strong>Convention extraction</strong> → Convention profile</div>
+                <div class="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-[11px] text-slate-800"><strong>Health assessment</strong> → Health bundle</div>
+                <div class="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-[11px] text-slate-800"><strong>Database archaeology</strong> → Source/Target schema + mapping</div>
+              </div>
+              <div class="mt-2 grid gap-2 sm:grid-cols-2">
+                <div>
+                  <label class="mb-1 block text-[11px] uppercase tracking-[0.12em] text-slate-600">Analysis Depth</label>
+                  <select id="analysis-depth" class="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900">
+                    <option value="standard" selected>Standard (static)</option>
+                    <option value="deep">Deep (static + dynamic augment where available)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="mb-1 block text-[11px] uppercase tracking-[0.12em] text-slate-600">Telemetry Mode</label>
+                  <select id="telemetry-mode" class="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900">
+                    <option value="off" selected>Off by default</option>
+                    <option value="staging">Enable in staging</option>
+                    <option value="prod_readonly">Prod readonly ingest</option>
+                  </select>
+                </div>
+              </div>
+              <label class="mb-1 mt-2 block text-[11px] uppercase tracking-[0.12em] text-slate-600">Include Paths (optional, one per line)</label>
+              <textarea id="include-paths" rows="2" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-xs text-slate-900" placeholder="src/&#10;services/"></textarea>
+              <label class="mb-1 mt-2 block text-[11px] uppercase tracking-[0.12em] text-slate-600">Exclude Paths (optional, one per line)</label>
+              <textarea id="exclude-paths" rows="2" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-xs text-slate-900" placeholder="node_modules/&#10;dist/"></textarea>
+              <p class="mt-2 text-[11px] text-slate-700">You can leave this page. Progress will continue and results will be available in Discover.</p>
+            </div>
+
+            <div id="discover-results-panel" class="discover-panel-hidden mt-3 rounded-xl border border-slate-300 bg-slate-50 p-3">
+              <h3 class="text-sm font-semibold text-ink-950">Baseline ready</h3>
+              <p id="discover-results-summary" class="mt-1 text-xs text-slate-700">Your baseline artifacts are published and ready for review.</p>
+              <div class="mt-2 grid gap-2 text-xs sm:grid-cols-2">
+                <div id="discover-results-state" class="rounded-lg border border-slate-300 bg-white px-2 py-1.5">Project state: -</div>
+                <div id="discover-results-integrations" class="rounded-lg border border-slate-300 bg-white px-2 py-1.5">Integrations: -</div>
+                <div id="discover-results-scan" class="rounded-lg border border-slate-300 bg-white px-2 py-1.5 sm:col-span-2">Scan profile: -</div>
+                <div id="discover-results-forensics" class="rounded-lg border border-slate-300 bg-white px-2 py-1.5 sm:col-span-2">Static forensics: -</div>
+              </div>
+              <div class="mt-2 flex flex-wrap gap-2">
+                <button id="discover-open-landscape" class="btn-light rounded-lg px-3 py-1.5 text-xs font-semibold">View Landscape</button>
+                <button id="discover-open-city-map" class="btn-light rounded-lg px-3 py-1.5 text-xs font-semibold">View City map</button>
+                <button id="discover-open-system-map" class="btn-light rounded-lg px-3 py-1.5 text-xs font-semibold">View System map</button>
+                <button id="discover-open-health-debt" class="btn-light rounded-lg px-3 py-1.5 text-xs font-semibold">View Health & debt</button>
+                <button id="discover-open-conventions" class="btn-light rounded-lg px-3 py-1.5 text-xs font-semibold">View Convention profile</button>
+                <button id="discover-open-static-forensics" class="btn-light rounded-lg px-3 py-1.5 text-xs font-semibold">View Static forensics</button>
+                <button id="discover-open-code-quality" class="btn-light rounded-lg px-3 py-1.5 text-xs font-semibold">View Code quality</button>
+                <button id="discover-open-dead-code" class="btn-light rounded-lg px-3 py-1.5 text-xs font-semibold">View Dead code</button>
+                <button id="discover-open-dependency-matrix" class="btn-light rounded-lg px-3 py-1.5 text-xs font-semibold">View Dependency matrix</button>
+                <button id="discover-open-trends" class="btn-light rounded-lg px-3 py-1.5 text-xs font-semibold">View Trends</button>
+                <button id="discover-open-data" class="btn-light rounded-lg px-3 py-1.5 text-xs font-semibold">View Data</button>
+                <button id="discover-export-baseline" class="btn-light rounded-lg px-3 py-1.5 text-xs font-semibold">Export baseline report</button>
+              </div>
+              <div id="discover-landscape-panel" class="mt-3 hidden rounded-lg border border-slate-300 bg-white p-3 text-xs text-slate-800">
+                <h4 class="text-sm font-semibold text-ink-950">Landscape</h4>
+                <p class="mt-1 text-slate-700">Landscape scan runs in read-only mode. It summarizes repository signals so you can confirm scope before deep analysis begins.</p>
+                <div class="mt-2 flex flex-wrap gap-2">
+                  <button id="discover-export-landscape" class="btn-light rounded-lg px-3 py-1.5 text-xs font-semibold">Download Landscape Report</button>
+                  <button id="discover-export-component-inventory" class="btn-light rounded-lg px-3 py-1.5 text-xs font-semibold">Export Component Inventory</button>
+                  <button id="discover-export-track-plan" class="btn-light rounded-lg px-3 py-1.5 text-xs font-semibold">Export Track Plan</button>
+                  <button id="discover-export-router-ruleset" class="btn-light rounded-lg px-3 py-1.5 text-xs font-semibold">Export Router Ruleset</button>
+                </div>
+                <div id="discover-landscape-content" class="mt-2 text-xs text-slate-800"></div>
+              </div>
+              <div id="discover-city-map-panel" class="mt-3 hidden rounded-lg border border-slate-300 bg-white p-3 text-xs text-slate-800">
+                <h4 class="text-sm font-semibold text-ink-950">System city map</h4>
+                <p class="mt-1 text-slate-700">A clustered view of architecture with risk and change signals overlaid.</p>
+                <p class="mt-2"><strong>Overlays:</strong> Recent churn · Complexity · Bug density · Security risk · Coverage gaps · Blast radius</p>
+                <div class="mt-2 flex flex-wrap gap-2">
+                  <button data-city-overlay="none" class="btn-dark rounded-md px-2 py-1 text-[11px] font-semibold">None</button>
+                  <button data-city-overlay="churn" class="btn-light rounded-md px-2 py-1 text-[11px] font-semibold">Recent churn</button>
+                  <button data-city-overlay="complexity" class="btn-light rounded-md px-2 py-1 text-[11px] font-semibold">Complexity</button>
+                  <button data-city-overlay="bug_density" class="btn-light rounded-md px-2 py-1 text-[11px] font-semibold">Bug density</button>
+                  <button data-city-overlay="security_risk" class="btn-light rounded-md px-2 py-1 text-[11px] font-semibold">Security risk</button>
+                  <button data-city-overlay="coverage_gaps" class="btn-light rounded-md px-2 py-1 text-[11px] font-semibold">Coverage gaps</button>
+                  <button data-city-overlay="blast_radius" class="btn-light rounded-md px-2 py-1 text-[11px] font-semibold">Blast radius</button>
+                  <button id="city-map-reset" class="btn-light rounded-md px-2 py-1 text-[11px] font-semibold">Reset view</button>
+                </div>
+                <div id="discover-city-map-content" class="mt-2 grid gap-2 lg:grid-cols-[minmax(0,1fr)_250px]">
+                  <div class="graph-canvas-shell overflow-hidden">
+                    <svg id="city-map-svg" class="graph-canvas" viewBox="0 0 900 360" preserveAspectRatio="xMidYMid meet"></svg>
+                  </div>
+                  <div id="city-map-inspector" class="rounded-lg border border-slate-300 bg-slate-50 p-2 text-[11px] text-slate-700">
+                    Click a node to inspect dependencies, interfaces, and risk signals.
+                  </div>
+                </div>
+              </div>
+              <div id="discover-system-map-panel" class="mt-3 hidden rounded-lg border border-slate-300 bg-white p-3 text-xs text-slate-800">
+                <h4 class="text-sm font-semibold text-ink-950">System map</h4>
+                <p class="mt-1 text-slate-700">Evidence-backed dependencies across services, data, and infrastructure.</p>
+                <p class="mt-2"><strong>Search:</strong> services, modules, tables, topics.</p>
+                <p class="mt-1 text-slate-700">Confidence reflects the strength of supporting evidence (static analysis, runtime traces, or human confirmation).</p>
+                <div class="mt-2 flex items-center gap-2">
+                  <input id="system-map-search" class="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="Search services, modules, tables, topics..." />
+                  <button id="system-map-clear" class="btn-light rounded-md px-2 py-1 text-[11px] font-semibold">Clear</button>
+                </div>
+                <div id="discover-system-map-content" class="mt-2 grid gap-2 lg:grid-cols-[minmax(0,1fr)_250px]">
+                  <div class="graph-canvas-shell overflow-hidden">
+                    <svg id="system-map-svg" class="graph-canvas" viewBox="0 0 900 360" preserveAspectRatio="xMidYMid meet"></svg>
+                  </div>
+                  <div id="system-map-inspector" class="rounded-lg border border-slate-300 bg-slate-50 p-2 text-[11px] text-slate-700">
+                    Search and click nodes to inspect evidence, confidence, and adjacency.
+                  </div>
+                </div>
+              </div>
+              <div id="discover-health-panel" class="mt-3 hidden rounded-lg border border-slate-300 bg-white p-3 text-xs text-slate-800">
+                <h4 class="text-sm font-semibold text-ink-950">Health & debt</h4>
+                <p class="mt-1 text-slate-700">Technical debt and risk, translated into a prioritized remediation backlog.</p>
+                <p class="mt-2">Columns: Severity · Risk score · Affected area · Suggested remediation · Effort estimate</p>
+                <div id="discover-health-content" class="mt-2"></div>
+              </div>
+              <div id="discover-conventions-panel" class="mt-3 hidden rounded-lg border border-slate-300 bg-white p-3 text-xs text-slate-800">
+                <h4 class="text-sm font-semibold text-ink-950">Convention profiles</h4>
+                <p class="mt-1 text-slate-700">Repo-native conventions extracted from code to ensure generated changes fit your operating model.</p>
+                <p class="mt-2">Filters: Naming · Error handling · Testing · Logging & observability · Auth · API design</p>
+                <div id="discover-conventions-content" class="mt-2"></div>
+              </div>
+              <div id="discover-static-forensics-panel" class="mt-3 hidden rounded-lg border border-slate-300 bg-white p-3 text-xs text-slate-800">
+                <h4 class="text-sm font-semibold text-ink-950">Static forensics layer</h4>
+                <p class="mt-1 text-slate-700">Consolidated baseline layer built from deterministic scanners: quality, dependencies, dead code, and trends.</p>
+                <div class="mt-2 flex flex-wrap gap-2">
+                  <button id="discover-export-static-forensics" class="btn-light rounded-lg px-3 py-1.5 text-xs font-semibold">Export Static Forensics</button>
+                </div>
+                <div id="discover-static-forensics-content" class="mt-2"></div>
+              </div>
+              <div id="discover-code-quality-panel" class="mt-3 hidden rounded-lg border border-slate-300 bg-white p-3 text-xs text-slate-800">
+                <h4 class="text-sm font-semibold text-ink-950">Code quality</h4>
+                <p class="mt-1 text-slate-700">Complexity, quality-rule violations, and hotspot inventory.</p>
+                <div class="mt-2 flex flex-wrap gap-2">
+                  <button id="discover-export-project-metrics" class="btn-light rounded-lg px-3 py-1.5 text-xs font-semibold">Export Project Metrics</button>
+                  <button id="discover-export-quality-rules" class="btn-light rounded-lg px-3 py-1.5 text-xs font-semibold">Export Quality Rules</button>
+                  <button id="discover-export-quality-violations" class="btn-light rounded-lg px-3 py-1.5 text-xs font-semibold">Export Quality Violations</button>
+                </div>
+                <div id="discover-code-quality-content" class="mt-2"></div>
+              </div>
+              <div id="discover-dead-code-panel" class="mt-3 hidden rounded-lg border border-slate-300 bg-white p-3 text-xs text-slate-800">
+                <h4 class="text-sm font-semibold text-ink-950">Dead code</h4>
+                <p class="mt-1 text-slate-700">Candidates for unused types, methods, and fields.</p>
+                <div class="mt-2 flex flex-wrap gap-2">
+                  <button id="discover-export-dead-code" class="btn-light rounded-lg px-3 py-1.5 text-xs font-semibold">Export Dead Code Report</button>
+                </div>
+                <div id="discover-dead-code-content" class="mt-2"></div>
+              </div>
+              <div id="discover-dependency-matrix-panel" class="mt-3 hidden rounded-lg border border-slate-300 bg-white p-3 text-xs text-slate-800">
+                <h4 class="text-sm font-semibold text-ink-950">Dependency matrix</h4>
+                <p class="mt-1 text-slate-700">Type/runtime dependency edges and third-party usage footprint.</p>
+                <div class="mt-2 flex flex-wrap gap-2">
+                  <button id="discover-export-type-dependency-matrix" class="btn-light rounded-lg px-3 py-1.5 text-xs font-semibold">Export Type Matrix</button>
+                  <button id="discover-export-runtime-dependency-matrix" class="btn-light rounded-lg px-3 py-1.5 text-xs font-semibold">Export Runtime Matrix</button>
+                  <button id="discover-export-third-party-usage" class="btn-light rounded-lg px-3 py-1.5 text-xs font-semibold">Export Third-Party Usage</button>
+                </div>
+                <div id="discover-dependency-matrix-content" class="mt-2"></div>
+              </div>
+              <div id="discover-trends-panel" class="mt-3 hidden rounded-lg border border-slate-300 bg-white p-3 text-xs text-slate-800">
+                <h4 class="text-sm font-semibold text-ink-950">Trends</h4>
+                <p class="mt-1 text-slate-700">Trend snapshot and baseline series for quality trend tracking.</p>
+                <div class="mt-2 flex flex-wrap gap-2">
+                  <button id="discover-export-trend-snapshot" class="btn-light rounded-lg px-3 py-1.5 text-xs font-semibold">Export Trend Snapshot</button>
+                  <button id="discover-export-trend-series" class="btn-light rounded-lg px-3 py-1.5 text-xs font-semibold">Export Trend Series</button>
+                </div>
+                <div id="discover-trends-content" class="mt-2"></div>
+              </div>
+              <div id="discover-data-panel" class="mt-3 hidden rounded-lg border border-slate-300 bg-white p-3 text-xs text-slate-800">
+                <h4 class="text-sm font-semibold text-ink-950">Database archaeology</h4>
+                <p class="mt-1 text-slate-700">Source schema reconstruction, target schema proposal, mapping matrix, and DB QA readiness.</p>
+                <div class="mt-2 flex flex-wrap gap-2">
+                  <button id="discover-export-source-schema" class="btn-light rounded-lg px-3 py-1.5 text-xs font-semibold">Export Source Schema</button>
+                  <button id="discover-export-source-erd" class="btn-light rounded-lg px-3 py-1.5 text-xs font-semibold">Export Source ERD</button>
+                  <button id="discover-export-data-dictionary" class="btn-light rounded-lg px-3 py-1.5 text-xs font-semibold">Export Data Dictionary</button>
+                </div>
+                <div id="discover-data-content" class="mt-2"></div>
+              </div>
+            </div>
+
+            <div class="mt-3 flex flex-wrap gap-2">
+              <button id="wizard-prev-discover" class="btn-light rounded-lg px-4 py-2 text-sm font-semibold">Back</button>
+              <button id="wizard-continue" class="btn-dark rounded-lg px-4 py-2 text-sm font-semibold">Next: Scope</button>
+              <button id="work-open-history" class="btn-light rounded-lg px-4 py-2 text-sm font-semibold">View Previous Tasks</button>
+            </div>
+          </div>
+
+          <div id="work-execution-step" class="hidden">
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-600">Build | Step 2 of 2</p>
+                <p class="text-sm text-slate-700">Team assigned, policy controls set, ready to execute.</p>
+              </div>
+              <div class="flex gap-2">
+                <button id="wizard-back" class="btn-light rounded-lg px-3 py-1.5 text-xs font-semibold">Back</button>
+                <button id="run-pipeline" class="btn-dark rounded-lg px-4 py-2 text-sm font-semibold">Start Run</button>
+              </div>
+            </div>
+
+            <div id="task-summary-card" class="mb-3 rounded-xl border border-slate-300 bg-slate-50 p-3">
+              <div class="mb-2 flex items-center justify-between">
+                <h3 class="text-sm font-semibold text-ink-950">Task Summary</h3>
+                <span id="task-summary-use-case" class="rounded-md border border-slate-300 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-700">BUSINESS CHALLENGE</span>
+              </div>
+              <p id="task-summary-objective" class="text-xs text-slate-800"></p>
+              <div id="task-summary-details" class="mt-2 grid gap-2 text-xs text-slate-700 sm:grid-cols-2"></div>
+            </div>
+
+            <div class="mb-3 grid grid-cols-2 gap-2 text-xs mono sm:grid-cols-4" id="status-chips"></div>
+
+            <div class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-3">
+              <div class="mb-2 flex items-center justify-between">
+                <h3 class="text-sm font-semibold text-ink-950">Run Timeline Progress</h3>
+                <span id="pipeline-status-text" class="mono text-xs text-slate-700">IDLE</span>
+              </div>
+              <div class="h-3 w-full overflow-hidden rounded-full bg-slate-200">
+                <div id="progress-fill" class="h-full w-0 rounded-full bg-gradient-to-r from-sky-500 to-emerald-500 transition-all duration-500"></div>
+              </div>
+              <p id="progress-meta" class="mono mt-2 text-xs text-slate-700">0 / 8 stages complete</p>
+            </div>
+          </div>
+
+          <div id="work-runtime-panels" class="hidden">
+            <section class="mb-3 rounded-xl border border-slate-300 bg-white p-3">
+              <div class="flex flex-wrap gap-2">
+                <button id="run-pause" class="btn-light rounded-lg px-3 py-1.5 text-xs font-semibold">Pause run</button>
+                <button id="run-resume" class="btn-light rounded-lg px-3 py-1.5 text-xs font-semibold">Resume run</button>
+                <button id="run-rerun-stage" class="btn-light rounded-lg px-3 py-1.5 text-xs font-semibold">Rerun stage</button>
+                <button id="run-intervene" class="btn-light rounded-lg px-3 py-1.5 text-xs font-semibold" title="Pause the agent and open a takeover session with the same branch and context bundle.">Intervene / Edit manually</button>
+                <button id="run-abort" class="btn-danger rounded-lg px-3 py-1.5 text-xs font-semibold">Abort run</button>
+              </div>
+            </section>
+            <section id="retry-plan-section" class="mt-3 hidden rounded-xl border border-sky-300 bg-sky-50 p-3">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-sm font-semibold text-sky-900">Retry Plan (Self-Heal)</h3>
+                <span id="retry-plan-status" class="rounded-md border border-sky-400 bg-white px-2 py-0.5 text-[11px] font-semibold text-sky-900">PENDING</span>
+              </div>
+              <div id="retry-plan-content" class="mt-2 text-xs text-slate-800"></div>
+            </section>
+
+            <section id="sprint-execution-panel" class="mt-3 hidden rounded-xl border border-violet-300 bg-violet-50 p-3">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-sm font-semibold text-violet-950">Sprint Execution</h3>
+                <span id="sprint-execution-status" class="rounded-md border border-violet-300 bg-white px-2 py-0.5 text-[11px] font-semibold text-violet-900">PLANNED</span>
+              </div>
+              <div id="sprint-execution-content" class="mt-2 text-xs text-slate-800"></div>
+            </section>
+
+            <div id="approval-panel" class="mt-3 hidden rounded-xl border border-amber-300 bg-amber-50 p-3">
+              <p id="approval-title" class="text-sm font-semibold text-amber-900">Approval Required</p>
+              <p id="approval-message" class="mt-1 text-xs text-amber-800"></p>
+              <div id="approval-sprint-gate" class="mt-3 hidden rounded-md border border-amber-300 bg-white p-3 text-xs text-slate-900">
+                <div class="font-semibold text-amber-900">Sprint Gate</div>
+                <div id="approval-sprint-gate-content" class="mt-2"></div>
+              </div>
+              <div id="approval-discover-review" class="mt-3 hidden rounded-md border border-amber-300 bg-white p-3 text-xs text-slate-900">
+                <div class="font-semibold text-amber-900">Discover Review</div>
+                <p class="mt-1 text-slate-700">
+                  Resolve or waive each blocker before proceeding. Planning and Architect can continue with logged blocker context; Stage 4+ remains gated until blockers are resolved or waived.
+                </p>
+                <div id="approval-discover-review-items" class="mt-3 grid gap-3"></div>
+              </div>
+              <div id="approval-developer-defaults" class="mt-2 hidden rounded-md border border-amber-300 bg-white p-2 text-xs text-slate-900">
+                <div class="font-semibold text-amber-900">Developer defaults</div>
+                <div id="approval-developer-defaults-summary" class="mt-1 text-slate-800"></div>
+                <label class="mt-2 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-amber-900">
+                  <input id="approval-developer-override-toggle" type="checkbox" class="rounded border-amber-400 text-amber-700 focus:ring-amber-500" />
+                  Override defaults
+                </label>
+              </div>
+              <div id="approval-developer-options" class="mt-2 hidden grid gap-2 sm:grid-cols-2">
+                <div>
+                  <label class="mb-1 block text-[11px] font-semibold uppercase tracking-[0.12em] text-amber-900">Microservice Count</label>
+                  <input id="approve-microservices-count" type="number" min="1" max="8" class="w-full rounded-md border border-amber-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="e.g. 2, 3, 5" />
+                </div>
+                <div>
+                  <label class="mb-1 block text-[11px] font-semibold uppercase tracking-[0.12em] text-amber-900">Split Strategy</label>
+                  <select id="approve-split-strategy" class="w-full rounded-md border border-amber-300 bg-white px-2 py-1.5 text-xs text-slate-900">
+                    <option value="domain-driven">domain-driven</option>
+                    <option value="layered">layered</option>
+                    <option value="hybrid">hybrid</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="mb-1 block text-[11px] font-semibold uppercase tracking-[0.12em] text-amber-900">Target Language</label>
+                  <input id="approve-target-language" class="w-full rounded-md border border-amber-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="e.g. Python, Go" />
+                </div>
+                <div>
+                  <label class="mb-1 block text-[11px] font-semibold uppercase tracking-[0.12em] text-amber-900">Target Platform</label>
+                  <input id="approve-target-platform" class="w-full rounded-md border border-amber-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="e.g. docker-local, kubernetes" />
+                </div>
+              </div>
+              <div id="approval-cloud-options" class="mt-2 hidden grid gap-2 sm:grid-cols-2">
+                <input id="approve-cloud-platform" class="w-full rounded-md border border-amber-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="Cloud platform" />
+                <input id="approve-cloud-region" class="w-full rounded-md border border-amber-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="Cloud region" />
+                <input id="approve-cloud-service-name" class="w-full rounded-md border border-amber-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="Service/app name" />
+                <input id="approve-cloud-project-id" class="w-full rounded-md border border-amber-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="GCP project id" />
+                <input id="approve-cloud-resource-group" class="w-full rounded-md border border-amber-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="Azure resource group" />
+                <input id="approve-cloud-subscription-id" class="w-full rounded-md border border-amber-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="Azure subscription id" />
+                <input id="approve-cloud-power" class="w-full rounded-md border border-amber-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="AWS power" />
+                <input id="approve-cloud-scale" class="w-full rounded-md border border-amber-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="AWS scale" />
+                <input id="approve-cloud-credentials" class="w-full rounded-md border border-amber-300 bg-white px-2 py-1.5 text-xs text-slate-900 sm:col-span-2" placeholder="Credentials ref" />
+                <textarea id="approve-cloud-extra" rows="2" class="w-full rounded-md border border-amber-300 bg-white px-2 py-1.5 text-xs text-slate-900 sm:col-span-2" placeholder="Extra key=value lines"></textarea>
+              </div>
+              <div class="mt-3 flex gap-2">
+                <button id="approve-stage" class="btn-success rounded-lg px-3 py-1.5 text-xs font-semibold">Approve & Continue</button>
+                <button id="reject-stage" class="btn-danger rounded-lg px-3 py-1.5 text-xs font-semibold">Reject</button>
+              </div>
+            </div>
+
+            <section id="impact-diff-panel" class="mt-3 rounded-xl border border-slate-300 bg-slate-50 p-3">
+              <div class="mb-2 flex items-center justify-between gap-2">
+                <h3 class="text-sm font-semibold text-ink-950">Impact diff</h3>
+                <span class="rounded-md border border-slate-300 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-700">Semantic review</span>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button data-impact-tab="topology" class="btn-light rounded-md px-2 py-1 text-xs font-semibold">Topology</button>
+                <button data-impact-tab="contract" class="btn-light rounded-md px-2 py-1 text-xs font-semibold">Contract</button>
+                <button data-impact-tab="data" class="btn-light rounded-md px-2 py-1 text-xs font-semibold">Data</button>
+                <button data-impact-tab="risk" class="btn-light rounded-md px-2 py-1 text-xs font-semibold">Risk & quality</button>
+              </div>
+              <div id="impact-diff-content" class="mt-2 rounded-lg border border-slate-300 bg-white p-2 text-xs text-slate-800"></div>
+            </section>
+
+            <section class="mt-4 rounded-xl border border-slate-300 bg-white p-4" id="current-agent-panel"></section>
+            <section class="mt-4 rounded-xl border border-slate-300 bg-slate-50 p-3">
+              <div class="flex flex-wrap gap-2" id="agent-tabs"></div>
+              <div id="agent-tab-panel" class="mt-3 rounded-lg border border-slate-300 bg-white p-3"></div>
+            </section>
+            <section id="collaboration-panel" class="mt-4 rounded-xl border border-slate-300 bg-slate-50 p-3">
+              <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-sm font-semibold text-ink-950">Agent collaboration</h3>
+                <span id="collab-stage-label" class="rounded-md border border-slate-300 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-700">Stage 1</span>
+              </div>
+              <div id="collab-tab-buttons" class="flex flex-wrap gap-2">
+                <button data-collab-tab="chat" class="btn-dark rounded-md px-2 py-1 text-xs font-semibold">Chat</button>
+                <button data-collab-tab="critic" class="btn-light rounded-md px-2 py-1 text-xs font-semibold">Critic</button>
+                <button data-collab-tab="proposals" class="btn-light rounded-md px-2 py-1 text-xs font-semibold">Proposed Changes</button>
+                <button data-collab-tab="evidence" class="btn-light rounded-md px-2 py-1 text-xs font-semibold">Evidence</button>
+                <button data-collab-tab="decisions" class="btn-light rounded-md px-2 py-1 text-xs font-semibold">Decisions</button>
+              </div>
+              <div id="collab-tab-content" class="mt-2 rounded-lg border border-slate-300 bg-white p-3 text-xs text-slate-800"></div>
+            </section>
+            <div class="mt-4">
+              <h3 class="text-sm font-semibold text-ink-950" title="Execution logs: tool output and stage-level diagnostic logs. Sensitive values are redacted.">Execution log stream</h3>
+              <pre id="live-logs" class="log-window mono mt-2 h-[220px] overflow-auto rounded-xl border border-slate-300 p-3 text-[11px]"></pre>
+            </div>
+
+            <section id="flow-diagram-section" class="mt-4 hidden rounded-xl border border-slate-300 bg-slate-50 p-4">
+              <h3 class="text-sm font-semibold text-ink-950">Agent communication flow</h3>
+              <div class="mt-3 overflow-x-auto">
+                <div class="min-w-[980px] rounded-lg border border-slate-300 bg-white p-3 text-xs text-slate-700">
+                  <div class="flex items-center gap-2">
+                    <div class="rounded bg-sky-100 px-2 py-1">Analyst</div>
+                    <div>-></div>
+                    <div class="rounded bg-blue-100 px-2 py-1">Architect</div>
+                    <div>-></div>
+                    <div class="rounded bg-indigo-100 px-2 py-1">Developer</div>
+                    <div>-></div>
+                    <div class="rounded bg-violet-100 px-2 py-1">Database Engineer</div>
+                    <div>-></div>
+                    <div class="rounded bg-cyan-100 px-2 py-1">Security Engineer</div>
+                    <div>-></div>
+                    <div class="rounded bg-emerald-100 px-2 py-1">Tester</div>
+                    <div>-></div>
+                    <div class="rounded bg-lime-100 px-2 py-1">Validation</div>
+                    <div>-></div>
+                    <div class="rounded bg-amber-100 px-2 py-1">Deployment</div>
+                  </div>
+                  <div class="mt-3 text-[11px] text-slate-600">
+                    Developer fans out to sub-agents, then database/security engineering refine output before QA gate.
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </section>
+      </section>
+
+      <section id="team-screen" class="hidden rounded-2xl border border-slate-300/70 bg-white/90 p-4 shadow-card backdrop-blur">
+        <div class="mb-4 rounded-xl border border-slate-300 bg-slate-50 p-3">
+          <h2 class="text-lg font-semibold text-ink-950">Agents workspace</h2>
+          <p class="mt-1 text-xs text-slate-700">Use this page to create teams and manage ready-made or custom agent personas.</p>
+        </div>
+        <div class="mb-3 flex flex-wrap gap-2">
+          <button data-plan-tab="team_creation" class="btn-dark rounded-md px-3 py-1.5 text-xs font-semibold">Team Creation</button>
+          <button data-plan-tab="agent_studio" class="btn-light rounded-md px-3 py-1.5 text-xs font-semibold">Agent Studio</button>
+        </div>
+
+        <div id="plan-panel-team-creation">
+          <div>
+            <h2 class="text-lg font-semibold text-ink-950">Team Creation</h2>
+            <p class="mt-1 text-xs text-slate-700">Select an existing team or start a new one, then add/remove agents for the build flow stages.</p>
+            <div class="mt-3 rounded-lg border border-slate-300 bg-slate-50 p-3">
+              <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-600">Team Selection</p>
+              <div class="mt-2 grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto_auto_auto]">
+                <select id="plan-team-select" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-xs text-slate-900"></select>
+                <button id="plan-team-load-btn" type="button" class="btn-light rounded-lg px-3 py-2 text-xs font-semibold">Load Team</button>
+                <button id="plan-team-new-btn" type="button" class="btn-light rounded-lg px-3 py-2 text-xs font-semibold">New Team</button>
+                <button id="plan-team-duplicate-btn" type="button" class="btn-light rounded-lg px-3 py-2 text-xs font-semibold">Duplicate Team</button>
+                <button id="plan-team-delete-btn" type="button" class="btn-light rounded-lg px-3 py-2 text-xs font-semibold">Delete Team</button>
+              </div>
+            </div>
+            <div class="mt-3 flex flex-wrap gap-2">
+              <button id="team-add-agent-btn" type="button" class="btn-light rounded-lg px-3 py-1.5 text-xs font-semibold">Add Agent</button>
+            </div>
+            <div id="team-stage-selectors" class="mt-2 grid gap-3"></div>
+            <div class="mt-4 grid gap-2 sm:grid-cols-2">
+              <input id="team-name" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900" placeholder="Team name" />
+              <input id="team-description" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900" placeholder="Description (optional)" />
+            </div>
+            <div class="mt-3 flex flex-wrap gap-2">
+              <button id="team-save-btn" type="button" class="btn-dark rounded-lg px-3 py-2 text-sm font-semibold">Save Team</button>
+              <button id="team-load-selected-btn" type="button" class="btn-light rounded-lg px-3 py-2 text-sm font-semibold">Load Selected Team</button>
+              <button id="team-use-in-work-btn" type="button" class="btn-light rounded-lg px-3 py-2 text-sm font-semibold">Use In Work on Task</button>
+              <button id="team-refresh-btn" type="button" class="btn-light rounded-lg px-3 py-2 text-sm font-semibold">Refresh Agents/Teams</button>
+            </div>
+            <div id="team-save-message" class="mt-2 text-xs text-slate-700"></div>
+          </div>
+        </div>
+
+        <div id="plan-panel-agent-studio" class="hidden">
+          <section class="rounded-xl border border-slate-300 bg-slate-50 p-3">
+            <div class="grid gap-4 xl:grid-cols-[1fr_1fr]">
+              <div class="rounded-xl border border-slate-300 bg-white p-3">
+                <h3 class="text-sm font-semibold text-ink-950">Create / Clone Agent</h3>
+                <p class="mt-1 text-[11px] text-slate-700">Create a new agent persona that becomes available in Team Creation stage selectors.</p>
+                <div class="mt-2 grid gap-2">
+                  <select id="clone-base-agent" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-xs text-slate-900"></select>
+                  <input id="clone-agent-name" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-xs text-slate-900" placeholder="New agent display name" />
+                  <textarea id="clone-agent-persona" rows="6" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-xs text-slate-900" placeholder="Persona override"></textarea>
+                  <div class="rounded-lg border border-slate-300 bg-slate-50 p-2">
+                    <label class="mb-1 block text-[11px] uppercase tracking-[0.12em] text-slate-600">Requirements Pack Profile (Analyst only)</label>
+                    <select id="clone-requirements-pack-profile" class="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900">
+                      <option value="">Inherit base agent profile</option>
+                      <option value="requirements-pack-v2-general">Requirements Pack v2 - General</option>
+                      <option value="requirements-pack-v2-banking">Requirements Pack v2 - Banking</option>
+                      <option value="custom-template">Custom template JSON</option>
+                    </select>
+                    <textarea id="clone-requirements-pack-template" rows="6" class="mono mt-2 hidden w-full rounded-md border border-slate-300 bg-slate-50 px-2 py-1.5 text-xs text-slate-900" placeholder='{"project":{"domain_pack":{"id":"banking-core-v1"}},"requirements":{"non_functional":[]}}'></textarea>
+                  </div>
+                  <button id="clone-agent-btn" class="btn-dark rounded-lg px-3 py-2 text-xs font-semibold">Create Agent</button>
+                </div>
+                <div id="clone-agent-message" class="mt-2 text-xs text-slate-700"></div>
+              </div>
+
+              <div class="rounded-xl border border-slate-300 bg-white p-3">
+                <h4 class="text-xs font-semibold uppercase tracking-[0.14em] text-slate-600">Ready-made & Custom Agents</h4>
+                <div id="team-agent-catalog" class="mt-2 max-h-[360px] overflow-auto rounded-lg border border-slate-300 bg-slate-50 p-2 text-xs"></div>
+              </div>
+            </div>
+            <div class="mt-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-semibold text-ink-950">Agent Studio</h3>
+                  <p class="mt-1 text-xs text-slate-700">Configure persona behavior, brain wiring, tools, and memory from the Agents workspace.</p>
+                </div>
+                <select id="agent-studio-agent-select" class="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900"></select>
+              </div>
+              <div class="mt-2 flex flex-wrap gap-2">
+                <button data-agent-studio-tab="persona" class="btn-dark rounded-md px-2.5 py-1 text-[11px] font-semibold">Persona</button>
+                <button data-agent-studio-tab="brain" class="btn-light rounded-md px-2.5 py-1 text-[11px] font-semibold">Brain</button>
+                <button data-agent-studio-tab="tools" class="btn-light rounded-md px-2.5 py-1 text-[11px] font-semibold">Tools</button>
+                <button data-agent-studio-tab="memory" class="btn-light rounded-md px-2.5 py-1 text-[11px] font-semibold">Memory</button>
+              </div>
+              <div id="agent-studio-panel" class="mt-2 rounded-lg border border-slate-300 bg-white p-3 text-xs text-slate-900"></div>
+              <div class="mt-2 flex items-center gap-2">
+                <button id="agent-studio-save" class="btn-dark rounded-md px-3 py-1.5 text-xs font-semibold">Save Agent Studio Config</button>
+                <span id="agent-studio-message" class="text-xs text-slate-700"></span>
+              </div>
+            </div>
+          </section>
+        </div>
+
+      </section>
+
+      <section id="code-intel-screen" class="hidden rounded-2xl border border-slate-300/70 bg-white/90 p-4 shadow-card backdrop-blur">
+        <div class="mb-4 rounded-xl border border-slate-300 bg-slate-50 p-3">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-600">Code Intelligence</p>
+              <h2 class="text-lg font-semibold text-ink-950">Live repo analytics</h2>
+              <p class="mt-1 text-xs text-slate-700">Read a local git repository or clone a repo URL, compute velocity and hotspots, and overlay AI provenance when stored runs or local `.provenance` artifacts are available.</p>
+            </div>
+          </div>
+          <div id="code-intel-status" class="mt-2 text-xs text-slate-700">Ready.</div>
+        </div>
+
+        <div class="grid gap-4 xl:grid-cols-[360px_minmax(0,1fr)]">
+          <aside class="space-y-4">
+            <section class="rounded-xl border border-slate-300 bg-slate-50 p-3">
+              <h3 class="text-sm font-semibold text-ink-950">Scan inputs</h3>
+              <div class="mt-3 grid gap-2">
+                <div>
+                  <label class="mb-1 block text-[11px] uppercase tracking-[0.12em] text-slate-600">Local repo path</label>
+                  <input id="code-intel-repo-path" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-xs text-slate-900" placeholder="/Users/vishak/Projects/testPyth" />
+                </div>
+                <div>
+                  <label class="mb-1 block text-[11px] uppercase tracking-[0.12em] text-slate-600">Repo URL (optional)</label>
+                  <input id="code-intel-repo-url" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-xs text-slate-900" placeholder="https://github.com/example/testPyth.git" />
+                </div>
+                <div>
+                  <label class="mb-1 block text-[11px] uppercase tracking-[0.12em] text-slate-600">Repo ID override (optional)</label>
+                  <input id="code-intel-repo-id" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-xs text-slate-900" placeholder="example_testpyth" />
+                </div>
+                <div class="grid gap-2 sm:grid-cols-2">
+                  <div>
+                    <label class="mb-1 block text-[11px] uppercase tracking-[0.12em] text-slate-600">Module mode</label>
+                    <select id="code-intel-mode" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-xs text-slate-900">
+                      <option value="folder">Folder</option>
+                      <option value="intelligent">Intelligent</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="mb-1 block text-[11px] uppercase tracking-[0.12em] text-slate-600">Provenance run</label>
+                    <select id="code-intel-run-select" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-xs text-slate-900">
+                      <option value="">Auto latest / none</option>
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label class="mb-1 block text-[11px] uppercase tracking-[0.12em] text-slate-600">Correlation window (days)</label>
+                  <input id="code-intel-days" type="number" min="1" max="365" value="30" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-xs text-slate-900" />
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <button id="code-intel-scan-btn" class="btn-dark rounded-lg px-3 py-2 text-xs font-semibold">Analyze Repo</button>
+                  <button id="code-intel-correlate-btn" class="btn-light rounded-lg px-3 py-2 text-xs font-semibold">Run Correlator</button>
+                  <button id="code-intel-refresh-runs" class="btn-light rounded-lg px-3 py-2 text-xs font-semibold">Refresh Runs</button>
+                </div>
+                <p class="text-[11px] text-slate-600">Use either a local checkout or a repo URL. If a `.provenance` folder exists, Synthetix auto-imports acceptance events and correlation reports before overlaying AI module metrics.</p>
+              </div>
+            </section>
+
+            <section class="rounded-xl border border-slate-300 bg-slate-50 p-3">
+              <h3 class="text-sm font-semibold text-ink-950">Repo summary</h3>
+              <div id="code-intel-summary" class="mt-2 text-xs text-slate-700">No live repo loaded.</div>
+            </section>
+          </aside>
+
+          <section class="space-y-4">
+            <section class="rounded-xl border border-slate-300 bg-slate-50 p-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <button data-code-intel-tab="roi-summary" class="btn-light rounded-md px-2.5 py-1 text-[11px] font-semibold">ROI Summary</button>
+                  <button data-code-intel-tab="provenance" class="btn-dark rounded-md px-2.5 py-1 text-[11px] font-semibold">Provenance</button>
+                  <button data-code-intel-tab="modules" class="btn-light rounded-md px-2.5 py-1 text-[11px] font-semibold">Modules</button>
+                  <button data-code-intel-tab="hotspots" class="btn-light rounded-md px-2.5 py-1 text-[11px] font-semibold">Hotspots</button>
+                  <button data-code-intel-tab="commits" class="btn-light rounded-md px-2.5 py-1 text-[11px] font-semibold">Commits</button>
+                  <button data-code-intel-tab="roi" class="btn-light rounded-md px-2.5 py-1 text-[11px] font-semibold">Agile ROI</button>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button id="code-intel-download-summary-md" class="btn-light rounded-md px-2.5 py-1 text-[11px] font-semibold">Download Markdown</button>
+                  <button id="code-intel-download-summary-json" class="btn-light rounded-md px-2.5 py-1 text-[11px] font-semibold">Download JSON</button>
+                </div>
+              </div>
+              <div id="code-intel-roi-summary" class="mt-3 text-xs text-slate-800">No ROI summary loaded.</div>
+              <div id="code-intel-overview" class="mt-3 text-xs text-slate-800">No repo analytics loaded.</div>
+              <div id="code-intel-modules" class="mt-3 hidden text-xs text-slate-800">No modules loaded.</div>
+              <div id="code-intel-hotspots" class="mt-3 hidden text-xs text-slate-800">No hotspots loaded.</div>
+              <div id="code-intel-commits" class="mt-3 hidden text-xs text-slate-800">No commits loaded.</div>
+              <div id="code-intel-roi" class="mt-3 hidden text-xs text-slate-800">No ROI overlay loaded.</div>
+            </section>
+          </section>
+        </div>
+      </section>
+
+      <section id="estimates-screen" class="hidden rounded-2xl border border-slate-300/70 bg-white/90 p-4 shadow-card backdrop-blur">
+        <div class="mb-4 rounded-xl border border-slate-300 bg-slate-50 p-3">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-600">Estimate</p>
+              <h2 class="text-lg font-semibold text-ink-950">Estimation workspace</h2>
+              <p class="mt-1 text-xs text-slate-700">Create deterministic brownfield estimates from chunk, risk, and traceability artifacts. This workspace does not alter the delivery pipeline.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="estimate-refresh-list" class="btn-light rounded-lg px-3 py-1.5 text-xs font-semibold">Refresh list</button>
+            </div>
+          </div>
+          <div id="estimate-status" class="mt-2 text-xs text-slate-700">Ready.</div>
+        </div>
+
+        <div class="grid gap-4 xl:grid-cols-[420px_minmax(0,1fr)]">
+          <aside class="space-y-4">
+            <section class="rounded-xl border border-slate-300 bg-slate-50 p-3">
+              <h3 class="text-sm font-semibold text-ink-950">Inputs</h3>
+              <div class="mt-3 grid gap-2">
+                <div>
+                  <label class="mb-1 block text-[11px] uppercase tracking-[0.12em] text-slate-600">Mode</label>
+                  <select id="estimate-mode" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-xs text-slate-900">
+                    <option value="brownfield" selected>Brownfield</option>
+                    <option value="greenfield">Greenfield (coming soon)</option>
+                    <option value="nl">Natural language (coming soon)</option>
+                  </select>
+                </div>
+                <div class="grid gap-2 sm:grid-cols-2">
+                  <div>
+                    <label class="mb-1 block text-[11px] uppercase tracking-[0.12em] text-slate-600">Run ID</label>
+                    <input id="estimate-run-id" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-xs text-slate-900" placeholder="Optional run id" />
+                  </div>
+                  <div>
+                    <label class="mb-1 block text-[11px] uppercase tracking-[0.12em] text-slate-600">Estimate ID</label>
+                    <input id="estimate-id" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-xs text-slate-900" placeholder="Optional estimate id" />
+                  </div>
+                </div>
+                <div>
+                  <label class="mb-1 block text-[11px] uppercase tracking-[0.12em] text-slate-600">Team model</label>
+                  <select id="estimate-team-model" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-xs text-slate-900">
+                    <option value="HUMAN_ONLY" selected>Human only</option>
+                    <option value="HUMAN_LED_AGENT_ASSISTED">Human-led, agent-assisted</option>
+                  </select>
+                </div>
+                <div class="grid gap-2 sm:grid-cols-2">
+                  <div>
+                    <label class="mb-1 block text-[11px] uppercase tracking-[0.12em] text-slate-600">Gantt mode</label>
+                    <select id="estimate-gantt-mode" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-xs text-slate-900">
+                      <option value="relative" selected>Relative weeks</option>
+                      <option value="calendar">Calendar dates</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="mb-1 block text-[11px] uppercase tracking-[0.12em] text-slate-600">Gantt start date (optional)</label>
+                    <input id="estimate-gantt-start-date" type="date" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-xs text-slate-900" />
+                  </div>
+                </div>
+                <div>
+                  <label class="mb-1 block text-[11px] uppercase tracking-[0.12em] text-slate-600">Business need</label>
+                  <textarea id="estimate-business-need" rows="3" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-xs text-slate-900" placeholder="Modernize the application while preserving required business capability."></textarea>
+                </div>
+                <p class="text-[11px] text-slate-600">If a completed brownfield run ID is provided, the estimate can reuse Stage 1 artifacts automatically. Paste JSON only when estimating without an existing run.</p>
+                <div>
+                  <label class="mb-1 block text-[11px] uppercase tracking-[0.12em] text-slate-600">Chunk manifest JSON</label>
+                  <textarea id="estimate-chunk-manifest" rows="8" class="mono w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-[11px] text-slate-900" placeholder='{"chunks":[]}'></textarea>
+                </div>
+                <div>
+                  <label class="mb-1 block text-[11px] uppercase tracking-[0.12em] text-slate-600">Risk register JSON</label>
+                  <textarea id="estimate-risk-register" rows="6" class="mono w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-[11px] text-slate-900" placeholder='{"risks":[]}'></textarea>
+                </div>
+                <div>
+                  <label class="mb-1 block text-[11px] uppercase tracking-[0.12em] text-slate-600">Traceability scores JSON</label>
+                  <textarea id="estimate-traceability-scores" rows="6" class="mono w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-[11px] text-slate-900" placeholder='{"by_chunk":{}}'></textarea>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <button id="estimate-create-btn" class="btn-dark rounded-lg px-3 py-2 text-xs font-semibold">Create estimate</button>
+                  <button id="estimate-load-run-btn" class="btn-light rounded-lg px-3 py-2 text-xs font-semibold">Load run estimates</button>
+                </div>
+              </div>
+            </section>
+
+            <section class="rounded-xl border border-slate-300 bg-slate-50 p-3">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-sm font-semibold text-ink-950">Estimation assistant</h3>
+                <span class="text-[11px] text-slate-600">LLM shell over deterministic kernel</span>
+              </div>
+              <p class="mt-1 text-[11px] text-slate-600">Use this to turn natural language into structured intake or explain an existing estimate. It does not generate hours directly.</p>
+              <div class="mt-3 grid gap-2">
+                <div>
+                  <label class="mb-1 block text-[11px] uppercase tracking-[0.12em] text-slate-600">Question or intake prompt</label>
+                  <textarea id="estimate-agent-input" rows="4" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-xs text-slate-900" placeholder="Estimate modernization of run 20260311_123456_abcd1234 with a human-led agent-assisted team."></textarea>
+                </div>
+                <div>
+                  <label class="mb-1 block text-[11px] uppercase tracking-[0.12em] text-slate-600">WBS item ID (optional for explanation)</label>
+                  <input id="estimate-agent-wbs-item" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-xs text-slate-900" placeholder="WBS-CHUNK_AUTH" />
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <button id="estimate-agent-intake-btn" class="btn-light rounded-lg px-3 py-2 text-xs font-semibold">Probe intake</button>
+                  <button id="estimate-agent-explain-btn" class="btn-light rounded-lg px-3 py-2 text-xs font-semibold">Explain estimate</button>
+                </div>
+                <div id="estimate-agent-output" class="rounded-lg border border-slate-300 bg-white p-2 text-xs text-slate-800">No assistant output yet.</div>
+              </div>
+            </section>
+
+            <section class="rounded-xl border border-slate-300 bg-slate-50 p-3">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-sm font-semibold text-ink-950">Run-scoped estimates</h3>
+                <span class="text-[11px] text-slate-600">For the run id above</span>
+              </div>
+              <div id="estimate-list" class="mt-2 grid gap-2"></div>
+            </section>
+          </aside>
+
+          <section class="space-y-4">
+            <section class="rounded-xl border border-slate-300 bg-slate-50 p-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <button data-estimate-tab="overview" class="btn-dark rounded-md px-2.5 py-1 text-[11px] font-semibold">Overview</button>
+                <button data-estimate-tab="team" class="btn-light rounded-md px-2.5 py-1 text-[11px] font-semibold">Team</button>
+                <button data-estimate-tab="workstreams" class="btn-light rounded-md px-2.5 py-1 text-[11px] font-semibold">Workstreams</button>
+                <button data-estimate-tab="assumptions" class="btn-light rounded-md px-2.5 py-1 text-[11px] font-semibold">Assumptions</button>
+                <button data-estimate-tab="wbs" class="btn-light rounded-md px-2.5 py-1 text-[11px] font-semibold">WBS</button>
+                <button data-estimate-tab="gantt" class="btn-light rounded-md px-2.5 py-1 text-[11px] font-semibold">Gantt</button>
+                <button data-estimate-tab="sprint_plans" class="btn-light rounded-md px-2.5 py-1 text-[11px] font-semibold">Sprint Plans</button>
+              </div>
+              <div id="estimate-overview" class="mt-3 text-xs text-slate-800">No estimate loaded.</div>
+              <div id="estimate-team" class="mt-3 hidden text-xs text-slate-800">No estimate loaded.</div>
+              <div id="estimate-workstreams" class="mt-3 hidden text-xs text-slate-800">No estimate loaded.</div>
+              <div id="estimate-assumptions" class="mt-3 hidden text-xs text-slate-800">No assumptions loaded.</div>
+              <div id="estimate-wbs" class="mt-3 hidden text-xs text-slate-800">No WBS loaded.</div>
+              <div id="estimate-gantt" class="mt-3 hidden text-xs text-slate-800">No Gantt view loaded.</div>
+              <div id="plan-panel-sprint-plans" class="mt-3 hidden">
+                <div class="rounded-xl border border-slate-300 bg-white p-3">
+                  <div class="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <h3 class="text-sm font-semibold text-ink-950">Sprint Plans From Existing Runs</h3>
+                      <p class="mt-1 text-[11px] text-slate-700">Load the Planning Agent output from any existing run and review the selected sprint alongside estimates and delivery sizing.</p>
+                    </div>
+                    <div id="plan-sprint-status" class="text-[11px] text-slate-700">Ready.</div>
+                  </div>
+                  <div class="mt-3 grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto_auto]">
+                    <select id="plan-sprint-run-select" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-xs text-slate-900"></select>
+                    <button id="plan-sprint-refresh-btn" type="button" class="btn-light rounded-lg px-3 py-2 text-xs font-semibold">Refresh Runs</button>
+                    <button id="plan-sprint-load-btn" type="button" class="btn-dark rounded-lg px-3 py-2 text-xs font-semibold">Load Sprint Plan</button>
+                    <button id="plan-sprint-open-run-btn" type="button" class="btn-light rounded-lg px-3 py-2 text-xs font-semibold">Open In Build</button>
+                  </div>
+                </div>
+                <div id="plan-sprint-viewer" class="mt-3 rounded-xl border border-slate-300 bg-white p-3 text-xs text-slate-800">
+                  Select a run with Planning output to review its sprint plan.
+                </div>
+              </div>
+            </section>
+          </section>
+        </div>
+      </section>
+
+      <section id="history-screen" class="hidden rounded-2xl border border-slate-300/70 bg-white/90 p-4 shadow-card backdrop-blur">
+        <div class="mb-4 rounded-xl border border-slate-300 bg-slate-50 p-3">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-600">Verify</p>
+              <h2 class="text-lg font-semibold text-ink-950">Release readiness</h2>
+              <p id="verify-header-subtitle" class="mt-1 text-xs text-slate-700">Review controls, traceability, tests, security gates, and approvals before release.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-600">Run</label>
+              <select id="verify-run-select" class="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900"></select>
+              <button id="verify-refresh" class="btn-light rounded-lg px-3 py-1.5 text-xs font-semibold">Refresh</button>
+              <button id="verify-export-pdf" class="btn-dark rounded-lg px-3 py-1.5 text-xs font-semibold">Generate PDF Evidence Pack</button>
+              <button id="verify-export-json" class="btn-light rounded-lg px-3 py-1.5 text-xs font-semibold">Download JSON</button>
+            </div>
+          </div>
+          <div class="mt-3 grid gap-2 text-xs sm:grid-cols-3">
+            <div class="rounded-lg border border-slate-300 bg-white p-2">
+              <p class="text-[11px] uppercase tracking-[0.12em] text-slate-600">Release readiness</p>
+              <p id="verify-release-readiness" class="mt-1 text-sm font-semibold text-slate-900">Unknown</p>
+            </div>
+            <div class="rounded-lg border border-slate-300 bg-white p-2">
+              <p class="text-[11px] uppercase tracking-[0.12em] text-slate-600">Approvals pending</p>
+              <p id="verify-approvals-pending" class="mt-1 text-sm font-semibold text-slate-900">0</p>
+            </div>
+            <div class="rounded-lg border border-slate-300 bg-white p-2">
+              <p class="text-[11px] uppercase tracking-[0.12em] text-slate-600">Last updated</p>
+              <p id="verify-last-updated" class="mt-1 text-sm font-semibold text-slate-900">n/a</p>
+            </div>
+          </div>
+          <div id="verify-baseline-diff" class="mt-3 rounded-lg border border-slate-300 bg-white p-2 text-xs text-slate-800"></div>
+          <div id="verify-tab-buttons" class="mt-3 flex flex-wrap gap-2">
+            <button data-verify-tab="summary" class="btn-light rounded-md px-2 py-1 text-xs font-semibold">Summary</button>
+            <button data-verify-tab="controls" class="btn-light rounded-md px-2 py-1 text-xs font-semibold">Controls</button>
+            <button data-verify-tab="traceability" class="btn-light rounded-md px-2 py-1 text-xs font-semibold">Traceability</button>
+            <button data-verify-tab="tests" class="btn-light rounded-md px-2 py-1 text-xs font-semibold">Tests</button>
+            <button data-verify-tab="security" class="btn-light rounded-md px-2 py-1 text-xs font-semibold">Security</button>
+            <button data-verify-tab="approvals" class="btn-light rounded-md px-2 py-1 text-xs font-semibold">Approvals</button>
+            <button data-verify-tab="critic_queue" class="btn-light rounded-md px-2 py-1 text-xs font-semibold">Critic Queue</button>
+            <button data-verify-tab="exports" class="btn-light rounded-md px-2 py-1 text-xs font-semibold">Exports</button>
+          </div>
+          <div id="verify-tab-content" class="mt-2 rounded-lg border border-slate-300 bg-white p-3 text-xs text-slate-800"></div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-lg font-semibold text-ink-950">Verification History</h2>
+          <button id="tasks-refresh" class="btn-light rounded-lg px-3 py-1.5 text-xs font-semibold">Refresh Tasks</button>
+        </div>
+        <div id="tasks-list" class="mt-3 grid gap-2"></div>
+      </section>
+      
+      <section id="settings-screen" class="hidden rounded-2xl border border-slate-300/70 bg-white/90 p-4 shadow-card backdrop-blur">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-semibold text-ink-950">Settings</h2>
+            <p class="text-xs text-slate-700">Manage LLM credentials, integrations, policy packs, and role-based access controls.</p>
+          </div>
+          <button id="settings-refresh" class="btn-light rounded-lg px-3 py-1.5 text-xs font-semibold">Refresh</button>
+        </div>
+        <div id="settings-message" class="mt-2 text-xs text-slate-700"></div>
+        <div class="mt-3 grid gap-3 xl:grid-cols-3">
+          <div class="rounded-xl border border-slate-300 bg-slate-50 p-3">
+            <h3 class="text-sm font-semibold text-ink-950">Integrations</h3>
+            <p class="mt-1 text-xs text-slate-700">Configure connections to source control, issue tracking, CI/CD, and secrets.</p>
+
+            <div class="mt-3 space-y-3">
+              <div class="rounded-lg border border-slate-300 bg-white p-2">
+                <div class="flex items-center justify-between gap-2">
+                  <p class="text-xs font-semibold text-slate-900">LLM credentials</p>
+                  <span class="rounded border border-slate-300 bg-slate-100 px-2 py-0.5 text-[10px] text-slate-800">Used by Build runs</span>
+                </div>
+                <p class="mt-1 text-[11px] text-slate-700">Store provider keys once in Settings. Build controls only select provider/model.</p>
+
+                <div class="mt-2 rounded border border-slate-300 bg-slate-50 p-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <p class="text-[11px] font-semibold text-slate-900">Anthropic</p>
+                    <span id="settings-llm-anthropic-status" class="rounded border border-slate-300 bg-slate-100 px-2 py-0.5 text-[10px] text-slate-800">Not connected</span>
+                  </div>
+                  <div class="mt-2 grid gap-2 text-xs text-slate-900">
+                    <label>Model
+                      <input id="settings-llm-anthropic-model" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="claude-sonnet-4-20250514" />
+                    </label>
+                    <label>API Base URL (optional)
+                      <input id="settings-llm-anthropic-base-url" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="https://api.anthropic.com" />
+                    </label>
+                    <label>API Key
+                      <input id="settings-llm-anthropic-key" type="password" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="Leave blank to keep existing key" />
+                    </label>
+                  </div>
+                  <div class="mt-2 flex flex-wrap gap-2">
+                    <button id="settings-llm-anthropic-connect" class="btn-dark rounded-md px-2.5 py-1.5 text-[11px] font-semibold">Save</button>
+                    <button id="settings-llm-anthropic-test" class="btn-light rounded-md px-2.5 py-1.5 text-[11px] font-semibold">Test</button>
+                    <button id="settings-llm-anthropic-disconnect" class="btn-light rounded-md px-2.5 py-1.5 text-[11px] font-semibold">Disconnect</button>
+                  </div>
+                  <p id="settings-llm-anthropic-message" class="mt-1 text-[11px] text-slate-700"></p>
+                </div>
+
+                <div class="mt-2 rounded border border-slate-300 bg-slate-50 p-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <p class="text-[11px] font-semibold text-slate-900">OpenAI</p>
+                    <span id="settings-llm-openai-status" class="rounded border border-slate-300 bg-slate-100 px-2 py-0.5 text-[10px] text-slate-800">Not connected</span>
+                  </div>
+                  <div class="mt-2 grid gap-2 text-xs text-slate-900">
+                    <label>Model
+                      <input id="settings-llm-openai-model" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="gpt-4o" />
+                    </label>
+                    <label>API Base URL (optional)
+                      <input id="settings-llm-openai-base-url" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="https://api.openai.com" />
+                    </label>
+                    <label>API Key
+                      <input id="settings-llm-openai-key" type="password" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="Leave blank to keep existing key" />
+                    </label>
+                  </div>
+                  <div class="mt-2 flex flex-wrap gap-2">
+                    <button id="settings-llm-openai-connect" class="btn-dark rounded-md px-2.5 py-1.5 text-[11px] font-semibold">Save</button>
+                    <button id="settings-llm-openai-test" class="btn-light rounded-md px-2.5 py-1.5 text-[11px] font-semibold">Test</button>
+                    <button id="settings-llm-openai-disconnect" class="btn-light rounded-md px-2.5 py-1.5 text-[11px] font-semibold">Disconnect</button>
+                  </div>
+                  <p id="settings-llm-openai-message" class="mt-1 text-[11px] text-slate-700"></p>
+                </div>
+              </div>
+
+              <div class="rounded-lg border border-slate-300 bg-white p-2">
+                <div class="flex items-center justify-between gap-2">
+                  <p class="text-xs font-semibold text-slate-900">GitHub</p>
+                  <span id="settings-github-status" class="rounded border border-slate-300 bg-slate-100 px-2 py-0.5 text-[10px] text-slate-800">Not connected</span>
+                </div>
+                <div class="mt-2 grid gap-2 text-xs text-slate-900">
+                  <label>API Base URL
+                    <input id="settings-github-base-url" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" />
+                  </label>
+                  <label>Source Owner / Org
+                    <input id="settings-github-owner" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" />
+                  </label>
+                  <label>Source Repository
+                    <input id="settings-github-repository" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" />
+                  </label>
+                  <label>Personal Access Token
+                    <input id="settings-github-token" type="password" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="Leave blank to keep existing token" />
+                  </label>
+                  <label class="inline-flex items-center gap-2 text-xs text-slate-900">
+                    <input id="settings-github-read-only" type="checkbox" class="h-4 w-4 rounded border-slate-400 text-slate-900" />
+                    Read-only access
+                  </label>
+                  <label class="inline-flex items-center gap-2 text-xs text-slate-900">
+                    <input id="settings-github-run-export-enabled" type="checkbox" class="h-4 w-4 rounded border-slate-400 text-slate-900" />
+                    Export every run to this repository
+                  </label>
+                  <label>Export API Base URL (optional)
+                    <input id="settings-github-export-base-url" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="Uses source API base URL if blank" />
+                  </label>
+                  <label>Export Owner / Org (optional)
+                    <input id="settings-github-export-owner" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="If blank, uses source owner" />
+                  </label>
+                  <label>Export Repository (optional)
+                    <input id="settings-github-export-repository" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="If blank, uses source repository" />
+                  </label>
+                  <label>Export Branch (optional)
+                    <input id="settings-github-export-branch" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="main" />
+                  </label>
+                  <label>Export Root Folder
+                    <input id="settings-github-export-prefix" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="synthetix" />
+                  </label>
+                </div>
+                <div class="mt-2 flex flex-wrap gap-2">
+                  <button id="settings-github-connect" class="btn-dark rounded-md px-2.5 py-1.5 text-[11px] font-semibold">Save</button>
+                  <button id="settings-github-test" class="btn-light rounded-md px-2.5 py-1.5 text-[11px] font-semibold">Test</button>
+                  <button id="settings-github-disconnect" class="btn-light rounded-md px-2.5 py-1.5 text-[11px] font-semibold">Disconnect</button>
+                </div>
+                <p id="settings-github-message" class="mt-1 text-[11px] text-slate-700"></p>
+              </div>
+
+              <div class="rounded-lg border border-slate-300 bg-white p-2">
+                <div class="flex items-center justify-between gap-2">
+                  <p class="text-xs font-semibold text-slate-900">Jira</p>
+                  <span id="settings-jira-status" class="rounded border border-slate-300 bg-slate-100 px-2 py-0.5 text-[10px] text-slate-800">Not connected</span>
+                </div>
+                <div class="mt-2 grid gap-2 text-xs text-slate-900">
+                  <label>API Base URL
+                    <input id="settings-jira-base-url" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" />
+                  </label>
+                  <label>Project Key
+                    <input id="settings-jira-project-key" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" />
+                  </label>
+                  <label>User Email
+                    <input id="settings-jira-email" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" />
+                  </label>
+                  <label>API Token
+                    <input id="settings-jira-token" type="password" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="Leave blank to keep existing token" />
+                  </label>
+                </div>
+                <div class="mt-2 flex flex-wrap gap-2">
+                  <button id="settings-jira-connect" class="btn-dark rounded-md px-2.5 py-1.5 text-[11px] font-semibold">Save</button>
+                  <button id="settings-jira-test" class="btn-light rounded-md px-2.5 py-1.5 text-[11px] font-semibold">Test</button>
+                  <button id="settings-jira-disconnect" class="btn-light rounded-md px-2.5 py-1.5 text-[11px] font-semibold">Disconnect</button>
+                </div>
+                <p id="settings-jira-message" class="mt-1 text-[11px] text-slate-700"></p>
+              </div>
+
+              <div class="rounded-lg border border-slate-300 bg-white p-2">
+                <div class="flex items-center justify-between gap-2">
+                  <p class="text-xs font-semibold text-slate-900">Linear</p>
+                  <span id="settings-linear-status" class="rounded border border-slate-300 bg-slate-100 px-2 py-0.5 text-[10px] text-slate-800">Not connected</span>
+                </div>
+                <div class="mt-2 grid gap-2 text-xs text-slate-900">
+                  <label>API Base URL
+                    <input id="settings-linear-base-url" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" />
+                  </label>
+                  <label>Team Key
+                    <input id="settings-linear-team-key" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" />
+                  </label>
+                  <label>API Token
+                    <input id="settings-linear-token" type="password" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="Leave blank to keep existing token" />
+                  </label>
+                </div>
+                <div class="mt-2 flex flex-wrap gap-2">
+                  <button id="settings-linear-connect" class="btn-dark rounded-md px-2.5 py-1.5 text-[11px] font-semibold">Save</button>
+                  <button id="settings-linear-test" class="btn-light rounded-md px-2.5 py-1.5 text-[11px] font-semibold">Test</button>
+                  <button id="settings-linear-disconnect" class="btn-light rounded-md px-2.5 py-1.5 text-[11px] font-semibold">Disconnect</button>
+                </div>
+                <p id="settings-linear-message" class="mt-1 text-[11px] text-slate-700"></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-slate-300 bg-slate-50 p-3">
+            <h3 class="text-sm font-semibold text-ink-950">Policies & guardrails</h3>
+            <p class="mt-1 text-xs text-slate-700">Configure quality gates, security enforcement, and exceptions.</p>
+            <p class="mt-1 text-[11px] text-slate-700">Exceptions require rationale, owner, and expiry.</p>
+            <div class="mt-2 grid gap-2 text-xs text-slate-900">
+              <label>Policy Pack
+                <select id="settings-policy-pack" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900">
+                  <option value="standard">Standard</option>
+                  <option value="strict">Strict</option>
+                  <option value="regulated">Regulated</option>
+                </select>
+              </label>
+              <label>Quality Gate Minimum Pass Rate (0-1)
+                <input id="settings-policy-quality" type="number" min="0" max="1" step="0.01" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" />
+              </label>
+              <label>Exception SLA (hours)
+                <input id="settings-policy-exception-sla" type="number" min="1" max="720" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" />
+              </label>
+              <label class="inline-flex items-center gap-2 text-xs text-slate-900">
+                <input id="settings-policy-human-approval" type="checkbox" class="h-4 w-4 rounded border-slate-400 text-slate-900" />
+                Require human approval by default
+              </label>
+              <label class="inline-flex items-center gap-2 text-xs text-slate-900">
+                <input id="settings-policy-block-critical" type="checkbox" class="h-4 w-4 rounded border-slate-400 text-slate-900" />
+                Block release on critical failures
+              </label>
+              <label class="inline-flex items-center gap-2 text-xs text-slate-900">
+                <input id="settings-policy-require-security" type="checkbox" class="h-4 w-4 rounded border-slate-400 text-slate-900" />
+                Require security gate
+              </label>
+              <label class="inline-flex items-center gap-2 text-xs text-slate-900">
+                <input id="settings-policy-branch-protection" type="checkbox" class="h-4 w-4 rounded border-slate-400 text-slate-900" />
+                Require branch protection before release
+              </label>
+            </div>
+            <div class="mt-2 flex flex-wrap gap-2">
+              <button id="settings-policy-save" class="btn-dark rounded-md px-2.5 py-1.5 text-[11px] font-semibold">Activate policy pack</button>
+              <button id="settings-policy-clone" class="btn-light rounded-md px-2.5 py-1.5 text-[11px] font-semibold">Clone</button>
+              <button id="settings-policy-version" class="btn-light rounded-md px-2.5 py-1.5 text-[11px] font-semibold">Version</button>
+              <button id="settings-policy-export" class="btn-light rounded-md px-2.5 py-1.5 text-[11px] font-semibold">Export</button>
+            </div>
+            <p id="settings-policy-message" class="mt-1 text-[11px] text-slate-700"></p>
+
+            <div class="mt-3 rounded-lg border border-slate-300 bg-white p-2">
+              <p class="text-xs font-semibold text-slate-900">Exceptions</p>
+              <div class="mt-2 grid gap-2 text-xs text-slate-900">
+                <label>Rule / Gate
+                  <input id="settings-exception-rule" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="security_gate" />
+                </label>
+                <label>Owner
+                  <input id="settings-exception-owner" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="owner@company.com" />
+                </label>
+                <label>Expires At (ISO)
+                  <input id="settings-exception-expiry" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="2026-03-01T00:00:00Z" />
+                </label>
+                <label>Reason
+                  <textarea id="settings-exception-reason" rows="2" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900"></textarea>
+                </label>
+              </div>
+              <button id="settings-exception-add" class="btn-light mt-2 rounded-md px-2.5 py-1.5 text-[11px] font-semibold">Create Exception</button>
+              <div id="settings-exceptions-list" class="mt-2 max-h-40 overflow-auto rounded border border-slate-300 bg-slate-50 p-2 text-[11px] text-slate-900"></div>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-slate-300 bg-slate-50 p-3">
+            <h3 class="text-sm font-semibold text-ink-950">Administration</h3>
+            <p class="mt-1 text-xs text-slate-700">Role-based access, audit logging, and identity management.</p>
+            <div class="mt-2 rounded-lg border border-slate-300 bg-white p-2">
+              <p class="text-xs font-semibold text-slate-900">Users & Session Context</p>
+              <div class="mt-2 grid gap-2 text-xs text-slate-900">
+                <label>Current Session User
+                  <select id="settings-current-user-select" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900"></select>
+                </label>
+                <label>User Email
+                  <input id="settings-user-email" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="user@company.com" />
+                </label>
+                <label>Display Name
+                  <input id="settings-user-name" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="Jane Doe" />
+                </label>
+                <label>Role
+                  <select id="settings-user-role" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900">
+                    <option value="executive">Executive</option>
+                    <option value="delivery">Delivery</option>
+                    <option value="engineering">Engineering</option>
+                    <option value="security">Security</option>
+                  </select>
+                </label>
+                <label>Status
+                  <select id="settings-user-status" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900">
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                  </select>
+                </label>
+              </div>
+              <div class="mt-2 flex flex-wrap gap-2">
+                <button id="settings-user-save" class="btn-dark rounded-md px-2.5 py-1.5 text-[11px] font-semibold">Save User</button>
+                <button id="settings-user-use" class="btn-light rounded-md px-2.5 py-1.5 text-[11px] font-semibold">Use In Session</button>
+                <button id="settings-user-remove" class="btn-light rounded-md px-2.5 py-1.5 text-[11px] font-semibold">Remove User</button>
+              </div>
+              <p id="settings-user-message" class="mt-1 text-[11px] text-slate-700"></p>
+              <div id="settings-users-list" class="mt-2 max-h-32 overflow-auto rounded border border-slate-300 bg-slate-50 p-2 text-[11px] text-slate-900"></div>
+            </div>
+            <div class="mt-2 rounded-lg border border-slate-300 bg-white p-2">
+              <p class="text-xs font-semibold text-slate-900">Role Permissions</p>
+              <label class="mt-1 block text-xs text-slate-900">Role
+                <select id="settings-rbac-role-select" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900">
+                  <option value="executive">Executive</option>
+                  <option value="delivery">Delivery</option>
+                  <option value="engineering">Engineering</option>
+                  <option value="security">Security</option>
+                </select>
+              </label>
+              <div class="mt-2 grid gap-1 text-xs text-slate-900">
+                <label class="inline-flex items-center gap-2"><input id="settings-perm-view-exec" data-perm="view_executive_dashboard" type="checkbox" class="h-4 w-4 rounded border-slate-400 text-slate-900" />View executive dashboard</label>
+                <label class="inline-flex items-center gap-2"><input id="settings-perm-run-pipeline" data-perm="run_pipeline" type="checkbox" class="h-4 w-4 rounded border-slate-400 text-slate-900" />Run pipeline</label>
+                <label class="inline-flex items-center gap-2"><input id="settings-perm-approve-gates" data-perm="approve_gates" type="checkbox" class="h-4 w-4 rounded border-slate-400 text-slate-900" />Approve stage gates</label>
+                <label class="inline-flex items-center gap-2"><input id="settings-perm-manage-integrations" data-perm="manage_integrations" type="checkbox" class="h-4 w-4 rounded border-slate-400 text-slate-900" />Manage integrations</label>
+                <label class="inline-flex items-center gap-2"><input id="settings-perm-manage-policies" data-perm="manage_policies" type="checkbox" class="h-4 w-4 rounded border-slate-400 text-slate-900" />Manage policies</label>
+                <label class="inline-flex items-center gap-2"><input id="settings-perm-manage-rbac" data-perm="manage_rbac" type="checkbox" class="h-4 w-4 rounded border-slate-400 text-slate-900" />Manage RBAC</label>
+                <label class="inline-flex items-center gap-2"><input id="settings-perm-view-logs" data-perm="view_engineering_logs" type="checkbox" class="h-4 w-4 rounded border-slate-400 text-slate-900" />View engineering logs</label>
+              </div>
+              <button id="settings-rbac-save-role" class="btn-dark mt-2 rounded-md px-2.5 py-1.5 text-[11px] font-semibold">Save Role Permissions</button>
+              <p id="settings-rbac-role-message" class="mt-1 text-[11px] text-slate-700"></p>
+            </div>
+            <div class="mt-3 rounded-lg border border-slate-300 bg-white p-2">
+              <p class="text-xs font-semibold text-slate-900">User Assignments</p>
+              <div class="mt-2 grid gap-2 text-xs text-slate-900">
+                <label>User Email
+                  <input id="settings-rbac-user-email" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="user@company.com" />
+                </label>
+                <label>Role
+                  <select id="settings-rbac-user-role" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900">
+                    <option value="executive">Executive</option>
+                    <option value="delivery">Delivery</option>
+                    <option value="engineering">Engineering</option>
+                    <option value="security">Security</option>
+                  </select>
+                </label>
+              </div>
+              <button id="settings-rbac-assign" class="btn-light mt-2 rounded-md px-2.5 py-1.5 text-[11px] font-semibold">Add / Update Assignment</button>
+              <div id="settings-rbac-assignments" class="mt-2 max-h-32 overflow-auto rounded border border-slate-300 bg-slate-50 p-2 text-[11px] text-slate-900"></div>
+            </div>
+            <div class="mt-3 rounded-lg border border-slate-300 bg-white p-2">
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-xs font-semibold text-slate-900">Admin Audit Log</p>
+                <button id="settings-audit-refresh" class="btn-light rounded-md px-2 py-1 text-[11px] font-semibold">Refresh</button>
+              </div>
+              <div id="settings-audit-log" class="mt-2 max-h-36 overflow-auto rounded border border-slate-300 bg-slate-50 p-2 text-[11px] text-slate-900"></div>
+            </div>
+            <div class="mt-3 rounded-lg border border-slate-300 bg-white p-2">
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-xs font-semibold text-slate-900">Knowledge Hub</p>
+                <span class="rounded border border-slate-300 bg-slate-100 px-2 py-0.5 text-[10px] text-slate-700">Versioned + Auditable</span>
+              </div>
+              <p class="mt-1 text-[11px] text-slate-700">Configure agent knowledge sources and project intelligence bundles.</p>
+              <div class="mt-2 flex flex-wrap gap-2">
+                <button data-knowledge-hub-tab="sources" class="btn-dark rounded-md px-2.5 py-1 text-[11px] font-semibold">Sources</button>
+                <button data-knowledge-hub-tab="knowledge" class="btn-light rounded-md px-2.5 py-1 text-[11px] font-semibold">Knowledge</button>
+                <button data-knowledge-hub-tab="jobs" class="btn-light rounded-md px-2.5 py-1 text-[11px] font-semibold">Ingestion Jobs</button>
+                <button data-knowledge-hub-tab="evals" class="btn-light rounded-md px-2.5 py-1 text-[11px] font-semibold">Evaluations & Policies</button>
+              </div>
+
+              <div id="settings-knowledge-pane-sources" class="mt-2 rounded border border-slate-300 bg-slate-50 p-2">
+                <p class="text-[11px] font-semibold text-slate-900">Knowledge Sources</p>
+                <div class="mt-1 grid gap-2 text-xs text-slate-900">
+                  <input id="settings-knowledge-source-name" class="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="Client Security Policy" />
+                  <input id="settings-knowledge-source-location" class="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="URL / path / repo reference" />
+                  <select id="settings-knowledge-source-type" class="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900">
+                    <option value="file">File</option>
+                    <option value="wiki">Wiki</option>
+                    <option value="repo">Repo</option>
+                    <option value="standards">Standards</option>
+                    <option value="issues">Issue System</option>
+                    <option value="other">Other</option>
+                  </select>
+                  <select id="settings-knowledge-source-scope" class="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900">
+                    <option value="global">Global</option>
+                    <option value="workspace">Workspace</option>
+                    <option value="client">Client</option>
+                    <option value="project" selected>Project</option>
+                  </select>
+                  <select id="settings-knowledge-source-classification" class="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900">
+                    <option value="internal">Internal</option>
+                    <option value="public">Public</option>
+                    <option value="confidential">Confidential</option>
+                    <option value="regulated">Regulated</option>
+                  </select>
+                  <input id="settings-knowledge-source-tags" class="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="tags (comma separated)" />
+                </div>
+                <button id="settings-knowledge-source-save" class="btn-light mt-2 rounded-md px-2.5 py-1.5 text-[11px] font-semibold">Save Source</button>
+                <div id="settings-knowledge-sources-list" class="mt-2 max-h-24 overflow-auto rounded border border-slate-300 bg-slate-50 p-2 text-[11px] text-slate-900"></div>
+              </div>
+
+              <div id="settings-knowledge-pane-knowledge" class="mt-2 hidden rounded border border-slate-300 bg-slate-50 p-2">
+                <p class="text-[11px] font-semibold text-slate-900">Knowledge Sets & Brain Wiring</p>
+                <div class="mt-1 grid gap-2 text-xs text-slate-900">
+                  <input id="settings-knowledge-set-name" class="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="Banking Core Pack" />
+                  <input id="settings-knowledge-set-version" class="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="1.0.0" />
+                  <input id="settings-knowledge-set-source-ids" class="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="source ids (comma separated)" />
+                  <select id="settings-knowledge-set-state" class="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900">
+                    <option value="draft">Draft</option>
+                    <option value="published">Published</option>
+                    <option value="deprecated">Deprecated</option>
+                  </select>
+                </div>
+                <button id="settings-knowledge-set-save" class="btn-light mt-2 rounded-md px-2.5 py-1.5 text-[11px] font-semibold">Save Set</button>
+                <div id="settings-knowledge-sets-list" class="mt-2 max-h-24 overflow-auto rounded border border-slate-300 bg-slate-50 p-2 text-[11px] text-slate-900"></div>
+
+                <div class="mt-2 rounded border border-slate-300 bg-white p-2">
+                  <p class="text-[11px] font-semibold text-slate-900">Agent Brain Binding</p>
+                  <div class="mt-1 grid gap-2 text-xs text-slate-900">
+                    <input id="settings-brain-agent-key" class="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="analyst_agent" />
+                    <input id="settings-brain-set-ids" class="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="knowledge set ids (comma separated)" />
+                    <input id="settings-brain-top-k" type="number" min="1" max="50" value="8" class="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" />
+                    <label class="inline-flex items-center gap-2 text-xs text-slate-900">
+                      <input id="settings-brain-citation-required" type="checkbox" class="h-4 w-4 rounded border-slate-400 text-slate-900" checked />
+                      Require citations
+                    </label>
+                  </div>
+                  <button id="settings-brain-save" class="btn-light mt-2 rounded-md px-2.5 py-1.5 text-[11px] font-semibold">Save Brain</button>
+                </div>
+
+                <div class="mt-2 rounded border border-slate-300 bg-white p-2">
+                  <p class="text-[11px] font-semibold text-slate-900">Project Context Binding</p>
+                  <div class="mt-1 grid gap-2 text-xs text-slate-900">
+                    <input id="settings-binding-workspace" class="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="workspace id" />
+                    <input id="settings-binding-project" class="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="project id" />
+                    <input id="settings-binding-set-ids" class="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900" placeholder="knowledge set ids (comma separated)" />
+                  </div>
+                  <button id="settings-binding-save" class="btn-light mt-2 rounded-md px-2.5 py-1.5 text-[11px] font-semibold">Save Binding</button>
+                </div>
+                <div id="settings-knowledge-brains-list" class="mt-2 max-h-24 overflow-auto rounded border border-slate-300 bg-slate-50 p-2 text-[11px] text-slate-900"></div>
+              </div>
+
+              <div id="settings-knowledge-pane-jobs" class="mt-2 hidden rounded border border-slate-300 bg-slate-50 p-2">
+                <div class="flex items-center justify-between gap-2">
+                  <p class="text-[11px] font-semibold text-slate-900">Ingestion Jobs</p>
+                  <button id="settings-knowledge-jobs-refresh" class="btn-light rounded-md px-2 py-1 text-[11px] font-semibold">Refresh Jobs</button>
+                </div>
+                <p class="mt-1 text-[11px] text-slate-700">Tracks source indexing status, refresh mode, and last update.</p>
+                <div id="settings-knowledge-jobs-list" class="mt-2 max-h-36 overflow-auto rounded border border-slate-300 bg-white p-2 text-[11px] text-slate-900"></div>
+              </div>
+
+              <div id="settings-knowledge-pane-evals" class="mt-2 hidden rounded border border-slate-300 bg-slate-50 p-2">
+                <div class="flex items-center justify-between gap-2">
+                  <p class="text-[11px] font-semibold text-slate-900">Evaluations & Policies</p>
+                  <button id="settings-knowledge-evals-refresh" class="btn-light rounded-md px-2 py-1 text-[11px] font-semibold">Refresh Eval</button>
+                </div>
+                <p class="mt-1 text-[11px] text-slate-700">Summarizes brain coverage, citation requirements, and policy mode signals.</p>
+                <div id="settings-knowledge-evals-list" class="mt-2 max-h-36 overflow-auto rounded border border-slate-300 bg-white p-2 text-[11px] text-slate-900"></div>
+              </div>
+
+              <p id="settings-knowledge-message" class="mt-2 text-[11px] text-slate-700"></p>
+            </div>
+            <div class="mt-3 rounded-lg border border-slate-300 bg-white p-2 text-xs text-slate-800">
+              <p class="font-semibold text-slate-900">Single sign-on</p>
+              <p class="mt-1">Configure SAML/OIDC. Enable SSO to align access with enterprise identity controls.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+        </section>
+
+        <aside id="context-drawer" class="shell-card rounded-2xl p-4">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-semibold text-ink-950">Intelligence drawer</h2>
+            <span class="rounded border border-slate-300 bg-slate-50 px-2 py-0.5 text-[10px] font-semibold text-slate-700">Optional</span>
+          </div>
+          <div class="mt-3 space-y-3">
+            <div class="rounded-lg border border-slate-300 bg-slate-50 p-2">
+              <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-700">Context bundle used</p>
+              <p id="drawer-context-bundle" class="mono mt-1 text-[11px] text-slate-800">-</p>
+            </div>
+            <div class="rounded-lg border border-slate-300 bg-slate-50 p-2">
+              <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-700">Delivery constitution</p>
+              <p id="drawer-delivery-constitution" class="mt-1 text-[11px] text-slate-800">Not pinned</p>
+            </div>
+            <div class="rounded-lg border border-slate-300 bg-slate-50 p-2">
+              <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-700">Specialist routing</p>
+              <p id="drawer-specialist-routing" class="mt-1 text-[11px] text-slate-800">No specialist routes selected</p>
+            </div>
+            <div class="rounded-lg border border-slate-300 bg-slate-50 p-2">
+              <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-700">Policies applied</p>
+              <p id="drawer-policies" class="mt-1 text-[11px] text-slate-800">Standard policy pack</p>
+            </div>
+            <div class="rounded-lg border border-slate-300 bg-slate-50 p-2">
+              <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-700">Linked systems</p>
+              <p id="drawer-linked-systems" class="mt-1 text-[11px] text-slate-800">GitHub PR: - | Jira: -</p>
+            </div>
+            <div class="rounded-lg border border-slate-300 bg-slate-50 p-2">
+              <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-700">Evidence pack status</p>
+              <p id="drawer-evidence-status" class="mt-1 text-[11px] text-slate-800">Not generated</p>
+            </div>
+            <section id="context-layer-card" class="rounded-lg border border-indigo-300 bg-indigo-50 p-2">
+              <div class="mb-2 flex items-center justify-between gap-2">
+                <h3 class="text-xs font-semibold text-indigo-950">System Intelligence Layer (SIL)</h3>
+                <span id="context-layer-status" class="rounded-md border border-indigo-400 bg-white px-2 py-0.5 text-[10px] font-semibold text-indigo-900">PENDING</span>
+              </div>
+              <div class="grid gap-2 text-[11px] text-slate-800">
+                <div id="context-layer-version" class="rounded-lg border border-indigo-200 bg-white px-2 py-1.5">Version: -</div>
+                <div id="context-layer-commit" class="rounded-lg border border-indigo-200 bg-white px-2 py-1.5 mono">Commit: -</div>
+                <div id="context-layer-counts" class="rounded-lg border border-indigo-200 bg-white px-2 py-1.5">Counts: -</div>
+                <div id="context-layer-delta" class="rounded-lg border border-indigo-200 bg-white px-2 py-1.5">Delta: -</div>
+              </div>
+            </section>
+            <section class="rounded-lg border border-indigo-300 bg-indigo-50 p-2">
+              <div class="mb-2 flex items-center justify-between gap-2">
+                <h3 class="text-xs font-semibold text-indigo-950">Context Ops</h3>
+                <span class="rounded-md border border-indigo-300 bg-white px-2 py-0.5 text-[10px] font-semibold text-indigo-900">Impact + Drift</span>
+              </div>
+              <label class="mb-1 block text-[10px] font-semibold uppercase tracking-[0.12em] text-indigo-900">Impact Forecast Requirement</label>
+              <textarea id="context-impact-input" rows="2" class="w-full rounded-lg border border-indigo-300 bg-white px-2 py-2 text-xs text-slate-900" placeholder="Describe the upcoming requirement/change to forecast impact..."></textarea>
+              <label class="mb-1 mt-2 block text-[10px] font-semibold uppercase tracking-[0.12em] text-indigo-900">Changed Files (optional)</label>
+              <textarea id="context-impact-files" rows="2" class="w-full rounded-lg border border-indigo-300 bg-white px-2 py-2 text-xs text-slate-900" placeholder="services/orders/handler.py&#10;services/payments/retry_worker.py"></textarea>
+              <div class="mt-2 flex flex-wrap gap-2">
+                <button id="run-impact-forecast" class="btn-dark rounded-lg px-3 py-1.5 text-[11px] font-semibold">Run Impact Forecast</button>
+                <button id="run-drift-scan" class="btn-light rounded-lg px-3 py-1.5 text-[11px] font-semibold">Run Drift Scan</button>
+              </div>
+              <pre id="context-ops-output" class="log-window mono mt-2 h-[180px] overflow-auto rounded-lg border border-slate-300 p-3 text-[11px]"></pre>
+            </section>
+          </div>
+        </aside>
+      </div>
+      <button id="nav-rail-peek" class="nav-peek-hidden fixed left-3 top-24 z-40 btn-light rounded-full px-3 py-2 text-xs font-semibold shadow-card">Show Navigation</button>
+    </div>
+
+    <dialog id="command-palette" class="cmdk-panel w-[min(640px,96vw)] rounded-2xl p-0">
+      <div class="border-b border-slate-300 px-4 py-3">
+        <p class="text-sm font-semibold text-ink-950">Command palette</p>
+        <p class="mt-1 text-xs text-slate-700">Type a command or search...</p>
+        <input id="cmdk-search" class="mt-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900" placeholder="Type a command or search..." />
+      </div>
+      <div class="p-4">
+        <div id="cmdk-empty" class="mb-2 hidden rounded border border-slate-300 bg-slate-50 px-2 py-1 text-xs text-slate-700">No matches found. Try searching by service name, work ID, or artifact version.</div>
+        <div id="cmdk-actions" class="grid gap-2">
+          <button data-command="create-work-item" class="btn-light rounded-lg px-3 py-2 text-left text-xs font-semibold">Create work item</button>
+          <button data-command="start-ingestion" class="btn-light rounded-lg px-3 py-2 text-left text-xs font-semibold">Start system ingestion</button>
+          <button data-command="open-last-failed-run" class="btn-light rounded-lg px-3 py-2 text-left text-xs font-semibold">Open last failed run</button>
+          <button data-command="export-evidence-pack" class="btn-light rounded-lg px-3 py-2 text-left text-xs font-semibold">Export evidence pack</button>
+          <button data-command="jump-scm-node" class="btn-light rounded-lg px-3 py-2 text-left text-xs font-semibold">Jump to a service in System map</button>
+          <button data-command="jump-pr" class="btn-light rounded-lg px-3 py-2 text-left text-xs font-semibold">Open pull request queue</button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="notifications-dialog" class="w-[min(760px,96vw)] rounded-2xl border border-slate-300 p-0 shadow-2xl">
+      <div class="border-b border-slate-300 bg-slate-50 px-4 py-3">
+        <div class="flex items-center justify-between gap-3">
+          <h3 class="text-base font-semibold text-ink-950">Notifications</h3>
+          <button id="notifications-close" class="btn-light rounded-md px-3 py-1 text-xs font-semibold">Close</button>
+        </div>
+      </div>
+      <div class="p-4">
+        <div class="flex flex-wrap gap-2">
+          <button data-notification-tab="approvals" class="btn-light rounded-md px-3 py-1.5 text-xs font-semibold">Approvals</button>
+          <button data-notification-tab="failures" class="btn-light rounded-md px-3 py-1.5 text-xs font-semibold">Failures</button>
+          <button data-notification-tab="exceptions" class="btn-light rounded-md px-3 py-1.5 text-xs font-semibold">Exceptions</button>
+        </div>
+        <div id="notifications-content" class="mt-3 rounded-lg border border-slate-300 bg-white p-3 text-xs text-slate-800"></div>
+      </div>
+    </dialog>
+
+    <dialog id="output-modal" class="w-[min(1000px,96vw)] rounded-2xl border border-slate-300 p-0 shadow-2xl">
+      <div class="border-b border-slate-300 bg-slate-50 px-4 py-3">
+        <div class="flex items-center justify-between gap-3">
+          <h3 id="modal-title" class="text-base font-semibold text-ink-950">Agent Output</h3>
+          <button id="close-modal" class="btn-light rounded-md px-3 py-1 text-xs font-semibold">Close</button>
+        </div>
+      </div>
+      <div class="grid gap-3 p-4 lg:grid-cols-[1fr_1fr]">
+        <div>
+          <h4 class="text-xs uppercase tracking-[0.16em] text-slate-600">Summary</h4>
+          <p id="modal-summary" class="mt-1 text-sm text-slate-800"></p>
+          <h4 class="mt-3 text-xs uppercase tracking-[0.16em] text-slate-600">Readable Output</h4>
+          <div id="modal-readable" class="mt-1 h-[180px] overflow-auto rounded-lg border border-slate-300 bg-white p-2 text-xs text-slate-800"></div>
+          <h4 class="mt-3 text-xs uppercase tracking-[0.16em] text-slate-600">Logs</h4>
+          <pre id="modal-logs" class="log-window mono mt-1 h-[190px] overflow-auto rounded-lg border border-slate-300 p-3 text-[11px]"></pre>
+        </div>
+        <div>
+          <h4 class="text-xs uppercase tracking-[0.16em] text-slate-600">Structured Output (JSON)</h4>
+          <pre id="modal-output" class="log-window mono mt-1 h-[360px] overflow-auto rounded-lg border border-slate-300 p-3 text-[11px]"></pre>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="diagram-modal" class="w-[min(1320px,98vw)] rounded-2xl border border-slate-300 p-0 shadow-2xl">
+      <div class="border-b border-slate-300 bg-slate-50 px-4 py-3">
+        <div class="flex items-center justify-between gap-3">
+          <h3 id="diagram-modal-title" class="text-base font-semibold text-ink-950">Diagram Viewer</h3>
+          <div class="flex items-center gap-2">
+            <button id="diagram-download-svg" class="btn-light rounded-md px-3 py-1 text-xs font-semibold">Download SVG</button>
+            <button id="diagram-download-mmd" class="btn-light rounded-md px-3 py-1 text-xs font-semibold">Download Mermaid</button>
+            <button id="diagram-close" class="btn-light rounded-md px-3 py-1 text-xs font-semibold">Close</button>
+          </div>
+        </div>
+      </div>
+      <div class="p-4">
+        <div id="diagram-modal-viewer" class="max-h-[78vh] overflow-auto rounded-xl border border-slate-300 bg-white p-3"></div>
+      </div>
+    </dialog>
+
+    <dialog id="estimate-gantt-modal" class="w-[min(1480px,98vw)] rounded-2xl border border-slate-300 p-0 shadow-2xl">
+      <div class="border-b border-slate-300 bg-slate-50 px-4 py-3">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <h3 id="estimate-gantt-modal-title" class="text-base font-semibold text-ink-950">Estimate Gantt</h3>
+            <p class="text-xs text-slate-700">Expanded estimation schedule with parallel lanes and dependency-aware critical path.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="estimate-gantt-modal-download-html" class="btn-light rounded-md px-3 py-1 text-xs font-semibold">Download HTML</button>
+            <button id="estimate-gantt-modal-download-json" class="btn-light rounded-md px-3 py-1 text-xs font-semibold">Download JSON</button>
+            <button id="estimate-gantt-modal-close" class="btn-light rounded-md px-3 py-1 text-xs font-semibold">Close</button>
+          </div>
+        </div>
+      </div>
+      <div class="p-4">
+        <div id="estimate-gantt-modal-content" class="max-h-[78vh] overflow-auto rounded-xl border border-slate-300 bg-white p-3"></div>
+      </div>
+    </dialog>
+
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

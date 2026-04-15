@@ -1,0 +1,96 @@
+{
+  "model_key": "HUMAN_LED_AGENT_ASSISTED",
+  "model_name": "Human-led, Agent-assisted",
+  "team": {
+    "BA": 0.5,
+    "DEV": 2.0,
+    "QA": 1.0,
+    "DEVOPS": 0.25,
+    "ARCH": 0.5,
+    "DBA": 0.5
+  },
+  "architect_required": true,
+  "dba_required": true,
+  "notes": [
+    "Architect role activated by chunk/risk/traceability thresholds.",
+    "Database specialist activated by data-model and SQL complexity signals."
+  ],
+  "weekly_capacity_hours": 30,
+  "total_hours_likely": 1037.1,
+  "total_hours_best": 881.5,
+  "total_hours_worst": 1296.4,
+  "timeline_weeks_likely": 16.7,
+  "timeline_weeks_best": 14.1,
+  "timeline_weeks_worst": 20.9,
+  "phase_breakdown": [
+    {
+      "phase": "Build",
+      "hours_likely": 1379.2,
+      "weeks_best": 13.0,
+      "weeks_likely": 15.3,
+      "weeks_worst": 19.1
+    },
+    {
+      "phase": "Verify",
+      "hours_likely": 44.0,
+      "weeks_best": 0.3,
+      "weeks_likely": 0.4,
+      "weeks_worst": 0.5
+    }
+  ],
+  "hours_by_role": {
+    "BA": 141.4,
+    "DEV": 424.3,
+    "QA": 235.7,
+    "DEVOPS": 47.1,
+    "ARCH": 94.3,
+    "DBA": 94.3
+  },
+  "items": [
+    {
+      "id": "WBS-CHUNK_000",
+      "title": "Migrate Admin subsystem",
+      "hours_likely": 345.7
+    },
+    {
+      "id": "WBS-CHUNK_001",
+      "title": "Migrate Payments subsystem",
+      "hours_likely": 124.2
+    },
+    {
+      "id": "WBS-CHUNK_002",
+      "title": "Migrate LoanProcessing subsystem",
+      "hours_likely": 104.4
+    },
+    {
+      "id": "WBS-CHUNK_003",
+      "title": "Migrate CustomerService subsystem",
+      "hours_likely": 101.6
+    },
+    {
+      "id": "WBS-CHUNK_004",
+      "title": "Migrate Reporting subsystem",
+      "hours_likely": 66.3
+    },
+    {
+      "id": "WBS-CHUNK_005",
+      "title": "Migrate Common subsystem",
+      "hours_likely": 116.1
+    },
+    {
+      "id": "WBS-RISK-REMEDIATION",
+      "title": "Risk remediation and hardening from analyst register",
+      "hours_likely": 32.3
+    },
+    {
+      "id": "WBS-SHARED-INFRA",
+      "title": "Shared: CI/CD, environments, and baseline observability",
+      "hours_likely": 82.7
+    },
+    {
+      "id": "WBS-SHARED-GOV",
+      "title": "Shared: security, governance, and audit evidence pack",
+      "hours_likely": 64.0
+    }
+  ]
+}

@@ -1,0 +1,685 @@
+{
+  "profile_schema_version": "1.0.0",
+  "profile_version": "1.0.0",
+  "profile_id": "enterprise-neutral",
+  "profile_name": "Enterprise Neutral",
+  "description": "Balanced render profile for brownfield enterprise screens. Emphasizes clarity, hierarchy, consistent grouping, and contract-faithful interaction without pushing strong brand styling.",
+  "status": "active",
+  "visual_language": {
+    "tone": "calm, professional, understated",
+    "density": "comfortable",
+    "chrome_level": "subtle",
+    "data_emphasis": "high",
+    "border_style": "hairline borders with soft radius",
+    "motion_level": "minimal"
+  },
+  "compatibility": {
+    "screen_contract_versions": [
+      "^1.0.0"
+    ],
+    "target_stacks": [
+      "react-tailwind-shadcn",
+      "react-css-modules",
+      "mvc-razor-tailwind"
+    ],
+    "notes": "Use as the default rich render profile for brownfield enterprise CRUD, list-detail, dashboard, and settings screens."
+  },
+  "render_stack": {
+    "primary_framework": "React",
+    "css_strategy": "Preloaded CSS variables and semantic utility classes; compatible with Tailwind token mapping if present.",
+    "component_library": "@celsior/ui",
+    "form_library": "react-hook-form",
+    "validation_library": "zod",
+    "icon_library": "lucide-react",
+    "libraries": [
+      {
+        "name": "@celsior/ui",
+        "version": "workspace",
+        "purpose": "Approved semantic UI primitives and composite enterprise patterns",
+        "required": true
+      },
+      {
+        "name": "react-hook-form",
+        "version": "^7.0.0",
+        "purpose": "Form state and validation orchestration",
+        "required": true
+      },
+      {
+        "name": "zod",
+        "version": "^3.0.0",
+        "purpose": "Schema-driven validation",
+        "required": true
+      },
+      {
+        "name": "lucide-react",
+        "version": "^0.0.0",
+        "purpose": "Neutral iconography for states and actions",
+        "required": false
+      }
+    ]
+  },
+  "preloaded_assets": [
+    {
+      "asset_id": "enterprise_neutral_css",
+      "type": "css",
+      "path": "src/styles/render-profile.enterprise-neutral.preload.css",
+      "required": true,
+      "load_order": 1,
+      "description": "Theme tokens and semantic screen shell classes for the enterprise-neutral render profile.",
+      "applies_to": [
+        "page-shell",
+        "forms",
+        "tables",
+        "states"
+      ]
+    },
+    {
+      "asset_id": "celsior_ui",
+      "type": "package",
+      "path": "@celsior/ui",
+      "required": true,
+      "load_order": 2,
+      "description": "Approved UI component package consumed by the Render Agent.",
+      "applies_to": [
+        "all"
+      ]
+    },
+    {
+      "asset_id": "profile_archetypes",
+      "type": "template",
+      "path": "src/ui/archetypes",
+      "required": false,
+      "load_order": 3,
+      "description": "Optional page archetypes for forms, tables, dashboards, settings, and list-detail screens.",
+      "applies_to": [
+        "form",
+        "table",
+        "dashboard",
+        "settings"
+      ]
+    }
+  ],
+  "tokens": {
+    "colors": {
+      "background": "#F8FAFC",
+      "surface": "#FFFFFF",
+      "surface_muted": "#F1F5F9",
+      "surface_raised": "#FFFFFF",
+      "border": "#E2E8F0",
+      "text": "#0F172A",
+      "text_muted": "#475569",
+      "primary": "#1D4ED8",
+      "primary_foreground": "#FFFFFF",
+      "secondary": "#0F766E",
+      "success": "#15803D",
+      "warning": "#B45309",
+      "danger": "#B91C1C",
+      "info": "#0369A1",
+      "focus_ring": "#2563EB"
+    },
+    "typography": {
+      "font_family_body": "Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+      "font_family_heading": "Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+      "font_family_mono": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+      "font_size_scale": {
+        "xs": "0.75rem",
+        "sm": "0.875rem",
+        "base": "1rem",
+        "lg": "1.125rem",
+        "xl": "1.25rem",
+        "2xl": "1.5rem"
+      },
+      "line_height_scale": {
+        "tight": 1.25,
+        "normal": 1.5,
+        "relaxed": 1.625
+      },
+      "font_weight_scale": {
+        "regular": 400,
+        "medium": 500,
+        "semibold": 600,
+        "bold": 700
+      }
+    },
+    "spacing": {
+      "xs": "0.25rem",
+      "sm": "0.5rem",
+      "md": "0.75rem",
+      "lg": "1rem",
+      "xl": "1.5rem",
+      "2xl": "2rem",
+      "3xl": "3rem"
+    },
+    "radius": {
+      "sm": "0.375rem",
+      "md": "0.625rem",
+      "lg": "0.875rem",
+      "xl": "1rem",
+      "pill": "999px"
+    },
+    "shadow": {
+      "sm": "0 1px 2px rgba(15, 23, 42, 0.06)",
+      "md": "0 4px 12px rgba(15, 23, 42, 0.08)",
+      "lg": "0 12px 24px rgba(15, 23, 42, 0.10)",
+      "focus": "0 0 0 3px rgba(37, 99, 235, 0.25)"
+    },
+    "border": {
+      "width_default": "1px",
+      "width_emphasis": "2px",
+      "style": "solid",
+      "color": "#E2E8F0"
+    },
+    "breakpoints": {
+      "sm": "640px",
+      "md": "768px",
+      "lg": "1024px",
+      "xl": "1280px",
+      "2xl": "1536px"
+    },
+    "motion": {
+      "duration_fast": "120ms",
+      "duration_standard": "180ms",
+      "duration_slow": "240ms",
+      "easing_standard": "cubic-bezier(0.2, 0, 0, 1)",
+      "reduced_motion_policy": "respect-user-preference"
+    },
+    "density": {
+      "mode": "comfortable",
+      "field_height": "2.75rem",
+      "row_height": "2.75rem",
+      "panel_padding": "1rem",
+      "table_cell_padding_y": "0.625rem",
+      "table_cell_padding_x": "0.75rem"
+    }
+  },
+  "component_mappings": [
+    {
+      "contract_role": "page.header",
+      "component": "PageHeader",
+      "package": "@celsior/ui",
+      "implementation_kind": "composite",
+      "allowed_variants": [
+        "default",
+        "with-breadcrumbs",
+        "with-stats"
+      ],
+      "default_variant": "default",
+      "notes": "Render title, subtitle, contextual metadata, and primary actions in a stable shell."
+    },
+    {
+      "contract_role": "navigation.breadcrumbs",
+      "component": "Breadcrumbs",
+      "package": "@celsior/ui",
+      "implementation_kind": "primitive",
+      "notes": "Use when screen navigation depth exceeds one level."
+    },
+    {
+      "contract_role": "section.container",
+      "component": "CardSection",
+      "package": "@celsior/ui",
+      "implementation_kind": "composite",
+      "allowed_variants": [
+        "default",
+        "muted",
+        "split-header"
+      ],
+      "default_variant": "default",
+      "slots": {
+        "header": "SectionHeader",
+        "body": "SectionBody",
+        "footer": "SectionFooter"
+      }
+    },
+    {
+      "contract_role": "form.grid",
+      "component": "FormGrid",
+      "package": "@celsior/ui",
+      "implementation_kind": "template",
+      "props": {
+        "columnsDesktop": 2,
+        "columnsTablet": 1,
+        "columnsMobile": 1
+      }
+    },
+    {
+      "contract_role": "field.text",
+      "component": "TextField",
+      "package": "@celsior/ui",
+      "implementation_kind": "primitive"
+    },
+    {
+      "contract_role": "field.textarea",
+      "component": "TextareaField",
+      "package": "@celsior/ui",
+      "implementation_kind": "primitive"
+    },
+    {
+      "contract_role": "field.select",
+      "component": "SelectField",
+      "package": "@celsior/ui",
+      "implementation_kind": "primitive"
+    },
+    {
+      "contract_role": "field.checkbox",
+      "component": "CheckboxField",
+      "package": "@celsior/ui",
+      "implementation_kind": "primitive"
+    },
+    {
+      "contract_role": "field.radio",
+      "component": "RadioGroupField",
+      "package": "@celsior/ui",
+      "implementation_kind": "primitive"
+    },
+    {
+      "contract_role": "field.date",
+      "component": "DateField",
+      "package": "@celsior/ui",
+      "implementation_kind": "primitive"
+    },
+    {
+      "contract_role": "field.lookup",
+      "component": "LookupField",
+      "package": "@celsior/ui",
+      "implementation_kind": "composite",
+      "notes": "Use for brownfield lookup patterns that trigger modal search or typeahead."
+    },
+    {
+      "contract_role": "action.primary",
+      "component": "Button",
+      "package": "@celsior/ui",
+      "implementation_kind": "primitive",
+      "allowed_variants": [
+        "default",
+        "primary"
+      ],
+      "default_variant": "primary"
+    },
+    {
+      "contract_role": "action.secondary",
+      "component": "Button",
+      "package": "@celsior/ui",
+      "implementation_kind": "primitive",
+      "allowed_variants": [
+        "secondary",
+        "outline",
+        "ghost"
+      ],
+      "default_variant": "secondary"
+    },
+    {
+      "contract_role": "action.destructive",
+      "component": "Button",
+      "package": "@celsior/ui",
+      "implementation_kind": "primitive",
+      "allowed_variants": [
+        "destructive"
+      ],
+      "default_variant": "destructive"
+    },
+    {
+      "contract_role": "action.bar",
+      "component": "StickyActionBar",
+      "package": "@celsior/ui",
+      "implementation_kind": "composite"
+    },
+    {
+      "contract_role": "data.table",
+      "component": "DataTableShell",
+      "package": "@celsior/ui",
+      "implementation_kind": "template",
+      "slots": {
+        "toolbar": "FilterBar",
+        "pagination": "DataTablePagination"
+      }
+    },
+    {
+      "contract_role": "toolbar.filter",
+      "component": "FilterBar",
+      "package": "@celsior/ui",
+      "implementation_kind": "composite"
+    },
+    {
+      "contract_role": "feedback.inline_error",
+      "component": "InlineError",
+      "package": "@celsior/ui",
+      "implementation_kind": "primitive"
+    },
+    {
+      "contract_role": "feedback.toast",
+      "component": "Toast",
+      "package": "@celsior/ui",
+      "implementation_kind": "primitive"
+    },
+    {
+      "contract_role": "state.loading",
+      "component": "SkeletonBlock",
+      "package": "@celsior/ui",
+      "implementation_kind": "primitive"
+    },
+    {
+      "contract_role": "state.empty",
+      "component": "EmptyState",
+      "package": "@celsior/ui",
+      "implementation_kind": "composite"
+    },
+    {
+      "contract_role": "state.error",
+      "component": "ErrorState",
+      "package": "@celsior/ui",
+      "implementation_kind": "composite"
+    },
+    {
+      "contract_role": "state.success",
+      "component": "Toast",
+      "package": "@celsior/ui",
+      "implementation_kind": "primitive"
+    },
+    {
+      "contract_role": "dialog.confirmation",
+      "component": "ConfirmDialog",
+      "package": "@celsior/ui",
+      "implementation_kind": "composite"
+    },
+    {
+      "contract_role": "surface.tabs",
+      "component": "Tabs",
+      "package": "@celsior/ui",
+      "implementation_kind": "primitive"
+    },
+    {
+      "contract_role": "surface.drawer",
+      "component": "SideDrawer",
+      "package": "@celsior/ui",
+      "implementation_kind": "composite"
+    }
+  ],
+  "layout_rules": {
+    "page_shell": {
+      "max_width": "1440px",
+      "content_padding_x": "1.5rem",
+      "content_padding_y": "1.25rem",
+      "gutter": "1rem",
+      "shell_variant": "page-header-with-action-rail",
+      "header_component": "PageHeader",
+      "section_component": "CardSection"
+    },
+    "form_layout": {
+      "default_columns": {
+        "mobile": 1,
+        "tablet": 1,
+        "desktop": 2
+      },
+      "label_position": "top",
+      "helper_text_placement": "below-field",
+      "required_indicator": "badge-dot",
+      "section_dividers": true,
+      "sticky_action_bar": true,
+      "action_bar_component": "StickyActionBar",
+      "long_form_section_threshold": 6,
+      "confirmation_dialog_component": "ConfirmDialog"
+    },
+    "table_layout": {
+      "filter_bar_component": "FilterBar",
+      "table_component": "DataTableShell",
+      "toolbar_density": "comfortable",
+      "row_actions_position": "right",
+      "default_page_size": 25,
+      "sticky_header": true,
+      "zebra_rows": false,
+      "pagination_component": "DataTablePagination"
+    },
+    "detail_layout": {
+      "desktop_mode": "two-column-summary-rail",
+      "stack_breakpoint": "lg",
+      "summary_panel_component": "DetailSummaryCard"
+    },
+    "wizard_layout": {
+      "stepper_component": "ProgressStepper",
+      "action_bar_component": "StickyActionBar",
+      "keep_context_panel": true
+    },
+    "archetypes": [
+      {
+        "archetype_id": "form_edit_shell",
+        "screen_category": "form",
+        "component_recipe": "PageHeader > CardSection[] > FormGrid > StickyActionBar",
+        "primary_regions": [
+          "header",
+          "form-sections",
+          "action-bar"
+        ],
+        "action_pattern": "primary-right secondary-left",
+        "notes": "Default for record create/edit screens."
+      },
+      {
+        "archetype_id": "list_detail_shell",
+        "screen_category": "list-detail",
+        "component_recipe": "PageHeader > FilterBar > DataTableShell > SideDrawer",
+        "primary_regions": [
+          "header",
+          "filters",
+          "list",
+          "detail-panel"
+        ],
+        "action_pattern": "toolbar-actions + row-actions",
+        "notes": "Default for search/list/detail workflows."
+      },
+      {
+        "archetype_id": "dashboard_shell",
+        "screen_category": "dashboard",
+        "component_recipe": "PageHeader > StatCards > CardSection[]",
+        "primary_regions": [
+          "header",
+          "summary-cards",
+          "charts-or-grids"
+        ],
+        "action_pattern": "header actions only",
+        "notes": "Use restrained chrome and clear section titling."
+      },
+      {
+        "archetype_id": "settings_shell",
+        "screen_category": "settings",
+        "component_recipe": "PageHeader > Tabs > CardSection[] > StickyActionBar",
+        "primary_regions": [
+          "header",
+          "tabs",
+          "settings-sections",
+          "action-bar"
+        ],
+        "action_pattern": "sticky save/cancel",
+        "notes": "Good fit for multi-section configuration screens."
+      }
+    ]
+  },
+  "state_patterns": {
+    "loading": {
+      "component": "SkeletonBlock",
+      "variant": "section",
+      "title_tone": "neutral",
+      "show_icon": false,
+      "show_action": false,
+      "placement": "section",
+      "description_behavior": "skeleton-lines"
+    },
+    "empty": {
+      "component": "EmptyState",
+      "variant": "calm",
+      "title_tone": "neutral",
+      "show_icon": true,
+      "show_action": true,
+      "placement": "section",
+      "description_behavior": "plain-language"
+    },
+    "error": {
+      "component": "ErrorState",
+      "variant": "soft-danger",
+      "title_tone": "danger",
+      "show_icon": true,
+      "show_action": true,
+      "placement": "section",
+      "description_behavior": "friendly-diagnostic"
+    },
+    "success": {
+      "component": "Toast",
+      "variant": "success",
+      "title_tone": "success",
+      "show_icon": true,
+      "show_action": false,
+      "placement": "toast",
+      "description_behavior": "brief-confirmation"
+    },
+    "validation": {
+      "component": "InlineError",
+      "variant": "field",
+      "title_tone": "danger",
+      "show_icon": false,
+      "show_action": false,
+      "placement": "inline",
+      "description_behavior": "specific-and-actionable"
+    },
+    "disabled": {
+      "component": "DisabledHint",
+      "variant": "muted",
+      "title_tone": "neutral",
+      "show_icon": false,
+      "show_action": false,
+      "placement": "inline",
+      "description_behavior": "reason-when-available"
+    },
+    "unsaved_changes": {
+      "component": "UnsavedChangesBanner",
+      "variant": "warning-soft",
+      "title_tone": "warning",
+      "show_icon": true,
+      "show_action": true,
+      "placement": "banner",
+      "description_behavior": "plain-language"
+    }
+  },
+  "accessibility_defaults": {
+    "keyboard_navigation_required": true,
+    "label_association_required": true,
+    "error_summary_enabled": true,
+    "touch_target_min_px": 40,
+    "focus_ring": {
+      "color_token": "focus_ring",
+      "width": "3px",
+      "offset": "2px",
+      "style": "solid"
+    },
+    "aria_live_regions": {
+      "form_error_summary": "polite",
+      "toast": "polite",
+      "async_table_refresh": "polite"
+    },
+    "table_keyboard_model": "row-and-cell",
+    "prefers_reduced_motion_respected": true,
+    "contrast_targets": {
+      "body_text": 4.5,
+      "ui_components": 3.0
+    }
+  },
+  "output_constraints": {
+    "approved_component_packages": [
+      "@celsior/ui",
+      "@radix-ui/react-dialog",
+      "@radix-ui/react-tabs",
+      "lucide-react"
+    ],
+    "raw_html_policy": "fallback-only",
+    "allow_inline_styles": false,
+    "require_theme_tokens": true,
+    "require_responsive_layout": true,
+    "allow_custom_colors": false,
+    "allowed_layout_deviation": "within-profile-only",
+    "scaffold_annotation_tag": "UI_SCAFFOLD",
+    "prohibited_patterns": [
+      "unstyled stacked inputs without section containers",
+      "hard-coded hex colors in component files",
+      "custom spacing values outside token scale",
+      "freeform business logic in render layer"
+    ]
+  },
+  "quality_gates": {
+    "min_score": 85,
+    "criteria": [
+      {
+        "criterion_id": "header_shell",
+        "title": "Structured page shell",
+        "description": "Every screen has a stable page header with title, context, and primary action.",
+        "severity": "high",
+        "automated": false
+      },
+      {
+        "criterion_id": "section_grouping",
+        "title": "Related content is grouped",
+        "description": "Forms and data regions are grouped into cards or panels with clear section labels.",
+        "severity": "high",
+        "automated": false
+      },
+      {
+        "criterion_id": "state_coverage",
+        "title": "All key states are rendered",
+        "description": "Loading, empty, error, success, and validation states are present and wired.",
+        "severity": "high",
+        "automated": true
+      },
+      {
+        "criterion_id": "responsive_layout",
+        "title": "Responsive shell",
+        "description": "Screens collapse gracefully from desktop to mobile without losing hierarchy.",
+        "severity": "medium",
+        "automated": true
+      },
+      {
+        "criterion_id": "form_affordance",
+        "title": "Strong form affordance",
+        "description": "Inputs, helper text, validation, and action bars are obvious and consistent.",
+        "severity": "high",
+        "automated": false
+      },
+      {
+        "criterion_id": "table_affordance",
+        "title": "Strong table affordance",
+        "description": "Data-dense screens include filters, column hierarchy, row actions, and empty states.",
+        "severity": "medium",
+        "automated": false
+      },
+      {
+        "criterion_id": "token_compliance",
+        "title": "Token compliance",
+        "description": "Generated UI uses approved theme tokens rather than ad hoc values.",
+        "severity": "high",
+        "automated": true
+      },
+      {
+        "criterion_id": "accessibility_baseline",
+        "title": "Accessibility baseline",
+        "description": "Focus states, label associations, keyboard navigation, and contrast targets are present.",
+        "severity": "high",
+        "automated": true
+      }
+    ],
+    "critique_loop": {
+      "enabled": true,
+      "max_passes": 2,
+      "rubric": [
+        "Group related fields into titled sections instead of a long flat stack.",
+        "Ensure each screen has a visible hierarchy: page header, sections, actions, then supporting detail.",
+        "Use a sticky action bar for forms with more than six editable fields.",
+        "Prefer two-column desktop forms and one-column mobile forms unless the Screen Contract prohibits it.",
+        "Render empty, loading, and error states using approved components instead of plain text."
+      ]
+    }
+  },
+  "render_agent_hints": [
+    "Prefer page-header plus cards over naked div stacks.",
+    "Map Screen Contract actions to approved button variants and place the primary action on the right.",
+    "Wrap editable forms in CardSection containers with explicit section titles.",
+    "For tables, always include a filter bar, row actions, and an EmptyState component.",
+    "Do not invent business logic, labels, or navigation not found in the Screen Contract.",
+    "If no exact component exists, use the fallback component and annotate the gap for human review."
+  ],
+  "extensions": {}
+}

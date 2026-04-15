@@ -1,0 +1,1800 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.synthetix.dev/schemas/screen_contract_v1.schema.json",
+  "title": "Synthetix Screen Contract",
+  "description": "Canonical behavioral contract for brownfield screen modernization. Captures fields, data bindings, events, navigation, risk, fidelity, deviations, and test assets without prescribing visual design.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_schema_version",
+    "contract_version",
+    "screen_id",
+    "screen_name",
+    "status",
+    "legacy_origin",
+    "source_refs",
+    "traceability",
+    "fidelity",
+    "risk",
+    "fields",
+    "events",
+    "navigation",
+    "accessibility",
+    "test_assets"
+  ],
+  "properties": {
+    "contract_schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "contract_version": {
+      "$ref": "#/$defs/semver"
+    },
+    "screen_id": {
+      "$ref": "#/$defs/idString"
+    },
+    "screen_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "screen_category": {
+      "type": "string",
+      "enum": [
+        "form",
+        "inquiry",
+        "transaction",
+        "dashboard",
+        "list",
+        "report",
+        "modal",
+        "wizard",
+        "admin",
+        "other"
+      ]
+    },
+    "module": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "candidate",
+        "approved",
+        "deprecated"
+      ]
+    },
+    "legacy_origin": {
+      "$ref": "#/$defs/legacyOrigin"
+    },
+    "source_refs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/sourceReference"
+      }
+    },
+    "traceability": {
+      "$ref": "#/$defs/traceability"
+    },
+    "fidelity": {
+      "$ref": "#/$defs/fidelity"
+    },
+    "risk": {
+      "$ref": "#/$defs/risk"
+    },
+    "data_context": {
+      "$ref": "#/$defs/dataContext"
+    },
+    "structure": {
+      "$ref": "#/$defs/structure"
+    },
+    "fields": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/field"
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/event"
+      }
+    },
+    "navigation": {
+      "$ref": "#/$defs/navigation"
+    },
+    "permissions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/permission"
+      }
+    },
+    "ui_behavior": {
+      "$ref": "#/$defs/uiBehavior"
+    },
+    "accessibility": {
+      "$ref": "#/$defs/accessibility"
+    },
+    "deviations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/deviation"
+      },
+      "default": []
+    },
+    "render_handoff": {
+      "$ref": "#/$defs/renderHandoff"
+    },
+    "test_assets": {
+      "$ref": "#/$defs/testAssets"
+    },
+    "extensions": {
+      "$ref": "#/$defs/extensionMap"
+    }
+  },
+  "$defs": {
+    "semver": {
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"
+    },
+    "idString": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._:-]+$",
+      "minLength": 1
+    },
+    "nonEmptyString": {
+      "type": "string",
+      "minLength": 1
+    },
+    "extensionMap": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "condition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "expression"
+      ],
+      "properties": {
+        "expression": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "legacy",
+            "analyst",
+            "inferred",
+            "approved_deviation",
+            "client_input"
+          ]
+        },
+        "confidence_score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensionMap"
+        }
+      }
+    },
+    "legacyOrigin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "system_name",
+        "artifact_type",
+        "artifact_id"
+      ],
+      "properties": {
+        "system_name": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "artifact_type": {
+          "type": "string",
+          "enum": [
+            "form",
+            "menu",
+            "dialog",
+            "report",
+            "workflow",
+            "screen",
+            "other"
+          ]
+        },
+        "artifact_id": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "artifact_name": {
+          "type": "string"
+        },
+        "file_path": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensionMap"
+        }
+      }
+    },
+    "sourceReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "ref"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/idString"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "analyst_dossier",
+            "brd",
+            "field_definition",
+            "event_map",
+            "legacy_form",
+            "legacy_code",
+            "trace_gap",
+            "client_input",
+            "test_capture",
+            "issue",
+            "other"
+          ]
+        },
+        "ref": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "path": {
+          "type": "string"
+        },
+        "section": {
+          "type": "string"
+        },
+        "line_range": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "confidence_score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "required_for_compile": {
+          "type": "boolean",
+          "default": false
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensionMap"
+        }
+      }
+    },
+    "traceGap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "description",
+        "severity"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/idString"
+        },
+        "description": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "critical"
+          ]
+        },
+        "resolution_status": {
+          "type": "string",
+          "enum": [
+            "open",
+            "accepted",
+            "mitigated",
+            "closed"
+          ]
+        },
+        "source_ref_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/idString"
+          }
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensionMap"
+        }
+      }
+    },
+    "traceability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "manifest_id",
+        "coverage_status"
+      ],
+      "properties": {
+        "manifest_id": {
+          "$ref": "#/$defs/idString"
+        },
+        "coverage_status": {
+          "type": "string",
+          "enum": [
+            "complete",
+            "partial",
+            "gap_present"
+          ]
+        },
+        "coverage_percent": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/traceGap"
+          }
+        },
+        "evidence_ref_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/idString"
+          }
+        },
+        "last_reviewed_by": {
+          "type": "string"
+        },
+        "last_reviewed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensionMap"
+        }
+      }
+    },
+    "fidelity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "level",
+        "confidence_score",
+        "review_required"
+      ],
+      "properties": {
+        "level": {
+          "type": "string",
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ]
+        },
+        "confidence_score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "review_required": {
+          "type": "boolean"
+        },
+        "rationale": {
+          "type": "string"
+        },
+        "derivation_basis": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "known_ambiguities": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensionMap"
+        }
+      }
+    },
+    "risk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "business_criticality",
+        "regulatory_sensitivity",
+        "hitl_gate"
+      ],
+      "properties": {
+        "business_criticality": {
+          "type": "string",
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "critical"
+          ]
+        },
+        "regulatory_sensitivity": {
+          "type": "string",
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "critical"
+          ]
+        },
+        "operational_impact": {
+          "type": "string",
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "critical"
+          ]
+        },
+        "hitl_gate": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "review_required",
+            "client_validation_required",
+            "blocked"
+          ]
+        },
+        "rationale": {
+          "type": "string"
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensionMap"
+        }
+      }
+    },
+    "dataContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primary_entity"
+      ],
+      "properties": {
+        "primary_entity": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "secondary_entities": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "service_refs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "api_contract_refs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensionMap"
+        }
+      }
+    },
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entity",
+        "path"
+      ],
+      "properties": {
+        "entity": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "path": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "direction": {
+          "type": "string",
+          "enum": [
+            "read",
+            "write",
+            "read_write"
+          ],
+          "default": "read_write"
+        },
+        "api_field": {
+          "type": "string"
+        },
+        "transform_in": {
+          "type": "string"
+        },
+        "transform_out": {
+          "type": "string"
+        },
+        "default_value_source": {
+          "type": "string"
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensionMap"
+        }
+      }
+    },
+    "fieldOption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "value"
+      ],
+      "properties": {
+        "label": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "value": {},
+        "source": {
+          "type": "string"
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensionMap"
+        }
+      }
+    },
+    "validationRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "message"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/idString"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "required",
+            "min_length",
+            "max_length",
+            "pattern",
+            "numeric",
+            "integer",
+            "min",
+            "max",
+            "enum",
+            "exists",
+            "unique",
+            "checksum",
+            "date_range",
+            "cross_field",
+            "custom",
+            "server_only"
+          ]
+        },
+        "message": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ],
+          "default": "error"
+        },
+        "scope": {
+          "type": "string",
+          "enum": [
+            "client",
+            "server",
+            "both"
+          ],
+          "default": "both"
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "trigger": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "on_change",
+              "on_blur",
+              "on_submit",
+              "on_load",
+              "on_server_response"
+            ]
+          }
+        },
+        "condition": {
+          "$ref": "#/$defs/condition"
+        },
+        "source_ref_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/idString"
+          }
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensionMap"
+        }
+      }
+    },
+    "errorMessage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/idString"
+        },
+        "message": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "blocking": {
+          "type": "boolean",
+          "default": true
+        },
+        "when": {
+          "$ref": "#/$defs/condition"
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensionMap"
+        }
+      }
+    },
+    "field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "control_type",
+        "data_type",
+        "required",
+        "binding"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/idString"
+        },
+        "label": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "control_type": {
+          "type": "string",
+          "enum": [
+            "text",
+            "textarea",
+            "number",
+            "currency",
+            "date",
+            "datetime",
+            "time",
+            "select",
+            "multiselect",
+            "radio",
+            "checkbox",
+            "toggle",
+            "masked_text",
+            "email",
+            "phone",
+            "password",
+            "hidden",
+            "file",
+            "lookup",
+            "autocomplete",
+            "output",
+            "fieldset",
+            "nav",
+            "custom"
+          ]
+        },
+        "data_type": {
+          "type": "string",
+          "enum": [
+            "string",
+            "integer",
+            "number",
+            "boolean",
+            "date",
+            "datetime",
+            "time",
+            "object",
+            "array",
+            "currency",
+            "identifier"
+          ]
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "help_text": {
+          "type": "string"
+        },
+        "placeholder": {
+          "type": "string"
+        },
+        "default_value": {},
+        "mask": {
+          "type": "string"
+        },
+        "display_format": {
+          "type": "string"
+        },
+        "read_only": {
+          "type": "boolean",
+          "default": false
+        },
+        "disabled": {
+          "type": "boolean",
+          "default": false
+        },
+        "visible": {
+          "type": "boolean",
+          "default": true
+        },
+        "visibility_condition": {
+          "$ref": "#/$defs/condition"
+        },
+        "editability_condition": {
+          "$ref": "#/$defs/condition"
+        },
+        "required_condition": {
+          "$ref": "#/$defs/condition"
+        },
+        "section_id": {
+          "$ref": "#/$defs/idString"
+        },
+        "tab_order": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pii_classification": {
+          "type": "string",
+          "enum": [
+            "none",
+            "pii",
+            "spi",
+            "pci",
+            "phi"
+          ]
+        },
+        "audit_tracked": {
+          "type": "boolean"
+        },
+        "aria_label": {
+          "type": "string"
+        },
+        "binding": {
+          "$ref": "#/$defs/binding"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fieldOption"
+          }
+        },
+        "validation": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/validationRule"
+          }
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/errorMessage"
+          }
+        },
+        "source_ref_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/idString"
+          }
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensionMap"
+        }
+      }
+    },
+    "eventTrigger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_element_id",
+        "event_type"
+      ],
+      "properties": {
+        "source_element_id": {
+          "$ref": "#/$defs/idString"
+        },
+        "event_type": {
+          "type": "string",
+          "enum": [
+            "on_click",
+            "on_change",
+            "on_blur",
+            "on_focus",
+            "on_load",
+            "on_submit",
+            "on_select",
+            "on_double_click",
+            "on_timer",
+            "on_keypress",
+            "custom"
+          ]
+        },
+        "key": {
+          "type": "string"
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensionMap"
+        }
+      }
+    },
+    "eventStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "order",
+        "kind"
+      ],
+      "properties": {
+        "order": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "validate",
+            "call_api",
+            "navigate",
+            "open_screen",
+            "close_screen",
+            "open_modal",
+            "close_modal",
+            "refresh_data",
+            "set_value",
+            "set_state",
+            "show_message",
+            "hide_message",
+            "emit_event",
+            "download_file",
+            "upload_file",
+            "custom"
+          ]
+        },
+        "target": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "condition": {
+          "$ref": "#/$defs/condition"
+        },
+        "on_success_event_id": {
+          "$ref": "#/$defs/idString"
+        },
+        "on_failure_event_id": {
+          "$ref": "#/$defs/idString"
+        },
+        "blocking": {
+          "type": "boolean",
+          "default": false
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensionMap"
+        }
+      }
+    },
+    "messageTemplate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text"
+      ],
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/idString"
+        },
+        "text": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "channel": {
+          "type": "string",
+          "enum": [
+            "inline",
+            "toast",
+            "modal",
+            "banner",
+            "log"
+          ],
+          "default": "inline"
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "info",
+            "success",
+            "warning",
+            "error"
+          ],
+          "default": "info"
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensionMap"
+        }
+      }
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "trigger",
+        "steps"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/idString"
+        },
+        "name": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "description": {
+          "type": "string"
+        },
+        "trigger": {
+          "$ref": "#/$defs/eventTrigger"
+        },
+        "preconditions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/eventStep"
+          }
+        },
+        "success_messages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/messageTemplate"
+          }
+        },
+        "failure_messages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/messageTemplate"
+          }
+        },
+        "source_handler": {
+          "type": "string"
+        },
+        "async": {
+          "type": "boolean",
+          "default": false
+        },
+        "source_ref_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/idString"
+          }
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensionMap"
+        }
+      }
+    },
+    "navigationTarget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "screen_id"
+      ],
+      "properties": {
+        "screen_id": {
+          "$ref": "#/$defs/idString"
+        },
+        "route": {
+          "type": "string"
+        },
+        "trigger_event_id": {
+          "$ref": "#/$defs/idString"
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "same_tab",
+            "new_tab",
+            "modal",
+            "dialog",
+            "embedded"
+          ],
+          "default": "same_tab"
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "guard_conditions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensionMap"
+        }
+      }
+    },
+    "navigation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "opened_by",
+        "opens"
+      ],
+      "properties": {
+        "opened_by": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/navigationTarget"
+          }
+        },
+        "opens": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/navigationTarget"
+          }
+        },
+        "default_route": {
+          "type": "string"
+        },
+        "breadcrumbs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "guards": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensionMap"
+        }
+      }
+    },
+    "fieldAccess": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "field_id"
+      ],
+      "properties": {
+        "field_id": {
+          "$ref": "#/$defs/idString"
+        },
+        "visibility": {
+          "type": "string",
+          "enum": [
+            "hidden",
+            "visible"
+          ]
+        },
+        "editability": {
+          "type": "string",
+          "enum": [
+            "readonly",
+            "editable",
+            "disabled"
+          ]
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensionMap"
+        }
+      }
+    },
+    "actionAccess": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "action_id",
+        "allowed"
+      ],
+      "properties": {
+        "action_id": {
+          "$ref": "#/$defs/idString"
+        },
+        "allowed": {
+          "type": "boolean"
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensionMap"
+        }
+      }
+    },
+    "permission": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role"
+      ],
+      "properties": {
+        "role": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "field_access": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fieldAccess"
+          }
+        },
+        "action_access": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/actionAccess"
+          }
+        },
+        "data_scope": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensionMap"
+        }
+      }
+    },
+    "confirmationDialog": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "action_id",
+        "message"
+      ],
+      "properties": {
+        "action_id": {
+          "$ref": "#/$defs/idString"
+        },
+        "title": {
+          "type": "string"
+        },
+        "message": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "condition": {
+          "$ref": "#/$defs/condition"
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensionMap"
+        }
+      }
+    },
+    "loadingState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "when"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/idString"
+        },
+        "when": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "message": {
+          "type": "string"
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensionMap"
+        }
+      }
+    },
+    "emptyState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "when",
+        "message"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/idString"
+        },
+        "when": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "message": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensionMap"
+        }
+      }
+    },
+    "uiBehavior": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "validation_mode": {
+          "type": "string",
+          "enum": [
+            "on_submit",
+            "progressive",
+            "immediate",
+            "hybrid"
+          ]
+        },
+        "unsaved_changes_warning": {
+          "type": "boolean"
+        },
+        "auto_save": {
+          "type": "boolean"
+        },
+        "blocking_error_policy": {
+          "type": "string",
+          "enum": [
+            "field_inline",
+            "summary_modal",
+            "toast",
+            "mixed"
+          ]
+        },
+        "modal_behavior": {
+          "type": "string",
+          "enum": [
+            "n_a",
+            "dismissible",
+            "blocking"
+          ]
+        },
+        "confirmation_dialogs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/confirmationDialog"
+          }
+        },
+        "loading_states": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/loadingState"
+          }
+        },
+        "empty_states": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/emptyState"
+          }
+        },
+        "notifications": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/messageTemplate"
+          }
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensionMap"
+        }
+      }
+    },
+    "accessibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "keyboard_navigation",
+        "label_association",
+        "tab_order_defined"
+      ],
+      "properties": {
+        "keyboard_navigation": {
+          "type": "boolean"
+        },
+        "label_association": {
+          "type": "boolean"
+        },
+        "tab_order_defined": {
+          "type": "boolean"
+        },
+        "focus_management": {
+          "type": "string",
+          "enum": [
+            "standard",
+            "explicit",
+            "legacy_equivalent",
+            "custom"
+          ]
+        },
+        "aria_landmarks": {
+          "type": "boolean"
+        },
+        "screen_reader_notes": {
+          "type": "string"
+        },
+        "wcag_target": {
+          "type": "string"
+        },
+        "color_dependency_review_required": {
+          "type": "boolean"
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensionMap"
+        }
+      }
+    },
+    "deviation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "legacy_behavior",
+        "target_behavior",
+        "rationale",
+        "approval_status"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/idString"
+        },
+        "legacy_behavior": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "target_behavior": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "rationale": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "approval_status": {
+          "type": "string",
+          "enum": [
+            "proposed",
+            "approved",
+            "rejected",
+            "implemented",
+            "waived"
+          ]
+        },
+        "approver": {
+          "type": "string"
+        },
+        "approved_on": {
+          "type": "string",
+          "format": "date"
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "critical"
+          ]
+        },
+        "impacted_test_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/idString"
+          }
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensionMap"
+        }
+      }
+    },
+    "testCaseRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "description"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/idString"
+        },
+        "description": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "automation_level": {
+          "type": "string",
+          "enum": [
+            "generated",
+            "manual",
+            "hybrid"
+          ]
+        },
+        "priority": {
+          "type": "string",
+          "enum": [
+            "P0",
+            "P1",
+            "P2",
+            "P3"
+          ]
+        },
+        "mapped_requirements": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensionMap"
+        }
+      }
+    },
+    "testAssets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_tests",
+        "integration_tests",
+        "golden_flows"
+      ],
+      "properties": {
+        "unit_tests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/testCaseRef"
+          }
+        },
+        "contract_tests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/testCaseRef"
+          }
+        },
+        "integration_tests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/testCaseRef"
+          }
+        },
+        "golden_flows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/testCaseRef"
+          }
+        },
+        "accessibility_tests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/testCaseRef"
+          }
+        },
+        "performance_tests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/testCaseRef"
+          }
+        },
+        "manual_uat_notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "ci_gates": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensionMap"
+        }
+      }
+    },
+    "section": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "field_ids"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/idString"
+        },
+        "label": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "order": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "field_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/idString"
+          }
+        },
+        "visibility_condition": {
+          "$ref": "#/$defs/condition"
+        },
+        "collapsible": {
+          "type": "boolean"
+        },
+        "default_expanded": {
+          "type": "boolean"
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensionMap"
+        }
+      }
+    },
+    "gridColumn": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "binding_path"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/idString"
+        },
+        "label": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "binding_path": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "sortable": {
+          "type": "boolean"
+        },
+        "filterable": {
+          "type": "boolean"
+        },
+        "format": {
+          "type": "string"
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensionMap"
+        }
+      }
+    },
+    "grid": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "binding",
+        "columns"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/idString"
+        },
+        "label": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "binding": {
+          "$ref": "#/$defs/binding"
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/gridColumn"
+          }
+        },
+        "selection_mode": {
+          "type": "string",
+          "enum": [
+            "none",
+            "single",
+            "multiple"
+          ]
+        },
+        "pagination": {
+          "type": "boolean"
+        },
+        "filtering": {
+          "type": "boolean"
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensionMap"
+        }
+      }
+    },
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "kind",
+        "event_id"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/idString"
+        },
+        "label": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "primary",
+            "secondary",
+            "tertiary",
+            "destructive",
+            "link",
+            "toolbar"
+          ]
+        },
+        "placement": {
+          "type": "string",
+          "enum": [
+            "header",
+            "footer",
+            "inline",
+            "row",
+            "toolbar"
+          ]
+        },
+        "event_id": {
+          "$ref": "#/$defs/idString"
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensionMap"
+        }
+      }
+    },
+    "structure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "container_type"
+      ],
+      "properties": {
+        "container_type": {
+          "type": "string",
+          "enum": [
+            "page",
+            "modal",
+            "dialog",
+            "wizard",
+            "tabbed_page",
+            "embedded_panel",
+            "list",
+            "dashboard",
+            "report"
+          ]
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/section"
+          }
+        },
+        "grids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/grid"
+          }
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/action"
+          }
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensionMap"
+        }
+      }
+    },
+    "scaffoldHint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "marker",
+        "description"
+      ],
+      "properties": {
+        "marker": {
+          "$ref": "#/$defs/idString"
+        },
+        "description": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensionMap"
+        }
+      }
+    },
+    "renderHandoff": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "visual_out_of_scope": {
+          "type": "boolean",
+          "const": true
+        },
+        "design_todos": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "scaffold_annotations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/scaffoldHint"
+          }
+        },
+        "recommended_tool_inputs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensionMap"
+        }
+      }
+    }
+  }
+}

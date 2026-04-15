@@ -1,0 +1,366 @@
+{
+  "contract_schema_version": "1.0.0",
+  "contract_version": "1.0.0",
+  "screen_id": "frmcustomer",
+  "screen_name": "Customer Maintenance",
+  "screen_category": "form",
+  "module": "Customer",
+  "description": "Maintain customer master data with behavior preserved from legacy form.",
+  "status": "approved",
+  "legacy_origin": {
+    "system_name": "LegacyBankVB6",
+    "artifact_type": "form",
+    "artifact_id": "frmcustomer",
+    "artifact_name": "Customer Maintenance",
+    "file_path": "Forms/frmcustomer.frm"
+  },
+  "source_refs": [
+    {
+      "id": "SRC-001",
+      "type": "analyst_dossier",
+      "ref": "FORM-012",
+      "description": "Analyst form dossier for frmcustomer",
+      "confidence_score": 0.96,
+      "required_for_compile": true
+    },
+    {
+      "id": "SRC-002",
+      "type": "field_definition",
+      "ref": "FLD-001",
+      "description": "Account Number field definition",
+      "confidence_score": 0.98,
+      "required_for_compile": true
+    },
+    {
+      "id": "SRC-003",
+      "type": "event_map",
+      "ref": "EVT-frmcustomer-cmdSave_Click",
+      "description": "Save button click event mapping",
+      "confidence_score": 0.94,
+      "required_for_compile": true
+    }
+  ],
+  "traceability": {
+    "manifest_id": "TRACE-frmcustomer-v1",
+    "coverage_status": "complete",
+    "coverage_percent": 96.0,
+    "evidence_ref_ids": ["SRC-001", "SRC-002", "SRC-003"],
+    "last_reviewed_by": "analyst.agent",
+    "last_reviewed_at": "2026-03-19T12:00:00Z"
+  },
+  "fidelity": {
+    "level": "high",
+    "confidence_score": 0.91,
+    "review_required": false,
+    "rationale": "Field behavior and save/cancel flow are fully derivable from analyst artifacts and legacy event handlers.",
+    "derivation_basis": ["field definitions", "event map", "legacy form code"]
+  },
+  "risk": {
+    "business_criticality": "high",
+    "regulatory_sensitivity": "high",
+    "operational_impact": "medium",
+    "hitl_gate": "review_required",
+    "rationale": "Customer master data is operationally critical and regulated."
+  },
+  "data_context": {
+    "primary_entity": "Customer",
+    "secondary_entities": ["Address"],
+    "service_refs": ["CustomerService.saveCustomer", "CustomerService.getCustomer"],
+    "api_contract_refs": ["POST /api/customers", "GET /api/customers/{accountNumber}"]
+  },
+  "structure": {
+    "container_type": "page",
+    "sections": [
+      {
+        "id": "sec_identity",
+        "label": "Customer Identity",
+        "order": 1,
+        "field_ids": ["account_number", "first_name", "last_name"]
+      }
+    ],
+    "actions": [
+      {
+        "id": "action_save",
+        "label": "Save",
+        "kind": "primary",
+        "placement": "footer",
+        "event_id": "evt_save_click"
+      },
+      {
+        "id": "action_cancel",
+        "label": "Cancel",
+        "kind": "secondary",
+        "placement": "footer",
+        "event_id": "evt_cancel_click"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "id": "account_number",
+      "label": "Account Number",
+      "control_type": "text",
+      "data_type": "identifier",
+      "required": true,
+      "placeholder": "Enter account number",
+      "section_id": "sec_identity",
+      "tab_order": 1,
+      "pii_classification": "pii",
+      "binding": {
+        "entity": "Customer",
+        "path": "accountNumber",
+        "direction": "read_write",
+        "api_field": "accountNumber"
+      },
+      "validation": [
+        {
+          "id": "VR-REQ-ACCOUNT-NO",
+          "kind": "required",
+          "message": "Account Number is required.",
+          "scope": "both",
+          "trigger": ["on_blur", "on_submit"],
+          "source_ref_ids": ["SRC-002"]
+        },
+        {
+          "id": "VR-NUM-ACCOUNT-NO",
+          "kind": "numeric",
+          "message": "Account Number must be numeric.",
+          "scope": "both",
+          "trigger": ["on_blur", "on_submit"],
+          "source_ref_ids": ["SRC-002"]
+        }
+      ],
+      "errors": [
+        {
+          "code": "ACCOUNT_NUMBER_REQUIRED",
+          "message": "Account Number is required.",
+          "blocking": true
+        },
+        {
+          "code": "ACCOUNT_NUMBER_INVALID",
+          "message": "Account Number must be numeric.",
+          "blocking": true
+        }
+      ],
+      "source_ref_ids": ["SRC-001", "SRC-002"]
+    },
+    {
+      "id": "first_name",
+      "label": "First Name",
+      "control_type": "text",
+      "data_type": "string",
+      "required": false,
+      "section_id": "sec_identity",
+      "tab_order": 2,
+      "binding": {
+        "entity": "Customer",
+        "path": "firstName",
+        "direction": "read_write",
+        "api_field": "firstName"
+      },
+      "validation": [
+        {
+          "id": "VR-LEN-FIRST-NAME",
+          "kind": "max_length",
+          "message": "First Name must be 50 characters or fewer.",
+          "scope": "both",
+          "parameters": {
+            "max": 50
+          },
+          "trigger": ["on_blur", "on_submit"],
+          "source_ref_ids": ["SRC-001"]
+        }
+      ],
+      "source_ref_ids": ["SRC-001"]
+    },
+    {
+      "id": "last_name",
+      "label": "Last Name",
+      "control_type": "text",
+      "data_type": "string",
+      "required": true,
+      "section_id": "sec_identity",
+      "tab_order": 3,
+      "binding": {
+        "entity": "Customer",
+        "path": "lastName",
+        "direction": "read_write",
+        "api_field": "lastName"
+      },
+      "validation": [
+        {
+          "id": "VR-REQ-LAST-NAME",
+          "kind": "required",
+          "message": "Last Name is required.",
+          "scope": "both",
+          "trigger": ["on_blur", "on_submit"],
+          "source_ref_ids": ["SRC-001"]
+        }
+      ],
+      "source_ref_ids": ["SRC-001"]
+    }
+  ],
+  "events": [
+    {
+      "id": "evt_save_click",
+      "name": "Save Customer",
+      "description": "Validate form and persist the customer record.",
+      "trigger": {
+        "source_element_id": "action_save",
+        "event_type": "on_click"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "kind": "validate",
+          "description": "Validate all required inputs before submission.",
+          "blocking": true
+        },
+        {
+          "order": 2,
+          "kind": "call_api",
+          "target": "POST /api/customers",
+          "description": "Persist customer data through the target API.",
+          "blocking": true
+        },
+        {
+          "order": 3,
+          "kind": "navigate",
+          "target": "/customers",
+          "description": "Return to the customer list."
+        }
+      ],
+      "success_messages": [
+        {
+          "text": "Customer saved successfully.",
+          "channel": "inline",
+          "severity": "success"
+        }
+      ],
+      "failure_messages": [
+        {
+          "text": "Unable to save the customer.",
+          "channel": "inline",
+          "severity": "error"
+        }
+      ],
+      "source_handler": "frmcustomer::cmdSave_Click",
+      "source_ref_ids": ["SRC-003"]
+    },
+    {
+      "id": "evt_cancel_click",
+      "name": "Cancel Customer Edit",
+      "trigger": {
+        "source_element_id": "action_cancel",
+        "event_type": "on_click"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "kind": "navigate",
+          "target": "/customers",
+          "description": "Discard unsaved changes and return."
+        }
+      ],
+      "source_handler": "frmcustomer::cmdCancel_Click",
+      "source_ref_ids": ["SRC-003"]
+    }
+  ],
+  "navigation": {
+    "opened_by": [],
+    "opens": [
+      {
+        "screen_id": "customer_list",
+        "route": "/customers",
+        "trigger_event_id": "evt_save_click"
+      }
+    ],
+    "default_route": "/customers/edit",
+    "breadcrumbs": ["Home", "Customers", "Edit"]
+  },
+  "permissions": [
+    {
+      "role": "manager",
+      "action_access": [
+        {
+          "action_id": "action_save",
+          "allowed": true
+        }
+      ]
+    }
+  ],
+  "ui_behavior": {
+    "validation_mode": "hybrid",
+    "unsaved_changes_warning": true,
+    "blocking_error_policy": "field_inline"
+  },
+  "accessibility": {
+    "keyboard_navigation": true,
+    "label_association": true,
+    "tab_order_defined": true,
+    "focus_management": "standard",
+    "aria_landmarks": true,
+    "wcag_target": "WCAG 2.1 AA"
+  },
+  "deviations": [
+    {
+      "id": "DEV-001",
+      "legacy_behavior": "Save used a direct DAO call from the form event handler.",
+      "target_behavior": "Save uses a service API call exposed through CustomerService.",
+      "rationale": "Move persistence behavior out of the UI layer while preserving business behavior.",
+      "approval_status": "approved",
+      "severity": "medium"
+    }
+  ],
+  "render_handoff": {
+    "visual_out_of_scope": true,
+    "design_todos": [
+      "Apply approved design system styling after scaffold acceptance."
+    ],
+    "scaffold_annotations": [
+      {
+        "marker": "UI_SCAFFOLD",
+        "description": "Structural scaffold only; no visual design decisions included.",
+        "required": true
+      }
+    ]
+  },
+  "test_assets": {
+    "contract_tests": [
+      {
+        "id": "CT-001",
+        "description": "Customer save payload conforms to the contract.",
+        "automation_level": "generated",
+        "priority": "P1"
+      }
+    ],
+    "integration_tests": [
+      {
+        "id": "IT-001",
+        "description": "Save event calls POST /api/customers and navigates on success.",
+        "automation_level": "generated",
+        "priority": "P1"
+      }
+    ],
+    "golden_flows": [
+      {
+        "id": "GF-frmcustomer-save",
+        "description": "Legacy customer save workflow remains behaviorally equivalent.",
+        "automation_level": "hybrid",
+        "priority": "P0"
+      }
+    ],
+    "accessibility_tests": [
+      {
+        "id": "AT-001",
+        "description": "Keyboard navigation and labels are present.",
+        "automation_level": "generated",
+        "priority": "P2"
+      }
+    ],
+    "ci_gates": [
+      "screen_contract_schema_validation",
+      "ui_contract_conformance"
+    ]
+  }
+}

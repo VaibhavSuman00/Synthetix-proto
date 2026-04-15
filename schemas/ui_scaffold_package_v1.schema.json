@@ -1,0 +1,235 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.synthetix.dev/schemas/ui_scaffold_package_v1.schema.json",
+  "title": "Synthetix UI Scaffold Package",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "artifact_type",
+    "artifact_version",
+    "screen_id",
+    "screen_name",
+    "source_screen_contract_id",
+    "contract_version",
+    "framework_target",
+    "route",
+    "target_view_path",
+    "state_model",
+    "validation_map",
+    "event_wiring",
+    "navigation_map",
+    "api_binding_map",
+    "accessibility_hooks",
+    "annotations",
+    "files"
+  ],
+  "properties": {
+    "artifact_type": {
+      "type": "string",
+      "const": "ui_scaffold_package_v1"
+    },
+    "artifact_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "screen_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "screen_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_screen_contract_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "contract_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "framework_target": {
+      "type": "string",
+      "minLength": 1
+    },
+    "route": {
+      "type": "string",
+      "minLength": 1
+    },
+    "target_view_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "state_model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "screen_state_type",
+        "field_ids",
+        "action_ids"
+      ],
+      "properties": {
+        "screen_state_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "field_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "action_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "validation_map": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "field_id",
+          "rule_ids"
+        ],
+        "properties": {
+          "field_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "rule_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "event_wiring": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "event_id",
+          "trigger",
+          "step_count"
+        ],
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "trigger": {
+            "type": "string",
+            "minLength": 1
+          },
+          "step_count": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "navigation_map": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "default_route",
+        "opens"
+      ],
+      "properties": {
+        "default_route": {
+          "type": "string",
+          "minLength": 1
+        },
+        "opens": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "api_binding_map": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "event_id",
+          "targets"
+        ],
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "targets": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "accessibility_hooks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "keyboard_navigation",
+        "label_association",
+        "tab_order_defined"
+      ],
+      "properties": {
+        "keyboard_navigation": {
+          "type": "boolean"
+        },
+        "label_association": {
+          "type": "boolean"
+        },
+        "tab_order_defined": {
+          "type": "boolean"
+        }
+      }
+    },
+    "annotations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "kind",
+          "purpose"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string",
+            "minLength": 1
+          },
+          "purpose": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

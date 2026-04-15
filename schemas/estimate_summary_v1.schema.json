@@ -1,0 +1,547 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://synthetix.local/schemas/estimate_summary_v1.schema.json",
+  "title": "estimate_summary_v1",
+  "type": "object",
+  "required": [
+    "meta",
+    "estimate"
+  ],
+  "properties": {
+    "meta": {
+      "$ref": "./common_artifact_defs_v1.schema.json#/$defs/artifact_envelope"
+    },
+    "estimate": {
+      "type": "object",
+      "required": [
+        "estimate_id",
+        "confidence_tier",
+        "team_model_selected",
+        "timeline",
+        "effort",
+        "cost",
+        "key_assumptions",
+        "blockers",
+        "artifact_refs"
+      ],
+      "properties": {
+        "estimate_id": {
+          "type": "string"
+        },
+        "confidence_tier": {
+          "type": "string",
+          "enum": [
+            "INDICATIVE",
+            "PLANNING",
+            "COMMITTED"
+          ]
+        },
+        "team_model_selected": {
+          "type": "string"
+        },
+        "team_model_comparison": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "team_model_id",
+              "timeline_weeks_p50",
+              "effort_hours_p50"
+            ],
+            "properties": {
+              "team_model_id": {
+                "type": "string"
+              },
+              "timeline_weeks_p50": {
+                "type": "number",
+                "minimum": 0
+              },
+              "timeline_weeks_p90": {
+                "type": "number",
+                "minimum": 0
+              },
+              "effort_hours_p50": {
+                "type": "number",
+                "minimum": 0
+              },
+              "notes": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "planning_alignment": {
+          "type": "object",
+          "properties": {
+            "sprint_id": {
+              "type": "string"
+            },
+            "sprint_name": {
+              "type": "string"
+            },
+            "goal": {
+              "type": "string"
+            },
+            "story_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "total_story_points": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "capacity_story_points": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "gate_status": {
+              "type": "string"
+            },
+            "stories": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "story_id": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "story_points": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "priority": {
+                    "type": "string"
+                  },
+                  "dependencies": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "timeline": {
+          "type": "object",
+          "required": [
+            "p10_weeks",
+            "p50_weeks",
+            "p90_weeks",
+            "phase_breakdown"
+          ],
+          "properties": {
+            "total_weeks": {
+              "type": "object",
+              "required": [
+                "p10",
+                "p50",
+                "p90"
+              ],
+              "properties": {
+                "p10": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "p50": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "p90": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "additionalProperties": false
+            },
+            "p10_weeks": {
+              "type": "number",
+              "minimum": 0
+            },
+            "p50_weeks": {
+              "type": "number",
+              "minimum": 0
+            },
+            "p90_weeks": {
+              "type": "number",
+              "minimum": 0
+            },
+            "phase_breakdown": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "phase",
+                  "p50_weeks"
+                ],
+                "properties": {
+                  "phase": {
+                    "type": "string"
+                  },
+                  "p10_weeks": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "p50_weeks": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "p90_weeks": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "notes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "key_risk": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "effort": {
+          "type": "object",
+          "required": [
+            "total_hours",
+            "by_role"
+          ],
+          "properties": {
+            "total_hours": {
+              "$ref": "./common_artifact_defs_v1.schema.json#/$defs/range_hours"
+            },
+            "by_role": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "role",
+                  "hours"
+                ],
+                "properties": {
+                  "role": {
+                    "type": "string"
+                  },
+                  "hours": {
+                    "$ref": "./common_artifact_defs_v1.schema.json#/$defs/range_hours"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "staffing": {
+          "type": "object",
+          "properties": {
+            "roles": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "allocation_pct": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "hours_p50": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "fte": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "cost": {
+          "type": "object",
+          "properties": {
+            "currency": {
+              "type": "string",
+              "default": "USD"
+            },
+            "total_cost": {
+              "$ref": "./common_artifact_defs_v1.schema.json#/$defs/range_hours",
+              "description": "Reuse range_hours; interpret as cost values"
+            },
+            "rate_card_ref": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "key_assumptions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "blockers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "risks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "risk_id",
+              "severity",
+              "title"
+            ],
+            "properties": {
+              "risk_id": {
+                "type": "string"
+              },
+              "severity": {
+                "$ref": "./common_artifact_defs_v1.schema.json#/$defs/severity"
+              },
+              "title": {
+                "type": "string"
+              },
+              "notes": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "artifact_refs": {
+          "type": "object",
+          "required": [
+            "estimation_input",
+            "wbs",
+            "assumption_ledger",
+            "team_models"
+          ],
+          "properties": {
+            "estimation_input": {
+              "$ref": "./common_artifact_defs_v1.schema.json#/$defs/artifact_ref"
+            },
+            "wbs": {
+              "$ref": "./common_artifact_defs_v1.schema.json#/$defs/artifact_ref"
+            },
+            "assumption_ledger": {
+              "$ref": "./common_artifact_defs_v1.schema.json#/$defs/artifact_ref"
+            },
+            "team_models": {
+              "$ref": "./common_artifact_defs_v1.schema.json#/$defs/artifact_ref"
+            }
+          },
+          "additionalProperties": false
+        },
+        "team_size_fte": {
+          "type": "number",
+          "minimum": 0
+        },
+        "proposed_team": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "role",
+              "display_name",
+              "fte",
+              "hours_p50",
+              "rationale"
+            ],
+            "properties": {
+              "role": {
+                "type": "string"
+              },
+              "display_name": {
+                "type": "string"
+              },
+              "fte": {
+                "type": "number",
+                "minimum": 0
+              },
+              "hours_p50": {
+                "type": "number",
+                "minimum": 0
+              },
+              "rationale": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "workstreams": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "phase",
+              "subtotal_hours_p50",
+              "subtotal_weeks_p50",
+              "key_risk",
+              "items"
+            ],
+            "properties": {
+              "phase": {
+                "type": "string"
+              },
+              "subtotal_hours_p50": {
+                "type": "number",
+                "minimum": 0
+              },
+              "subtotal_weeks_p50": {
+                "type": "number",
+                "minimum": 0
+              },
+              "key_risk": {
+                "type": "string"
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "wbs_item_id",
+                    "title",
+                    "kind",
+                    "hours_p50",
+                    "days_range"
+                  ],
+                  "properties": {
+                    "wbs_item_id": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string"
+                    },
+                    "hours_p50": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "planning_story_id": {
+                      "type": "string"
+                    },
+                    "planning_story_title": {
+                      "type": "string"
+                    },
+                    "days_range": {
+                      "type": "object",
+                      "required": [
+                        "p10",
+                        "p50",
+                        "p90"
+                      ],
+                      "properties": {
+                        "p10": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "p50": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "p90": {
+                          "type": "number",
+                          "minimum": 0
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "summary_table": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "phase",
+              "p50_weeks",
+              "key_risk"
+            ],
+            "properties": {
+              "phase": {
+                "type": "string"
+              },
+              "p10_weeks": {
+                "type": "number",
+                "minimum": 0
+              },
+              "p50_weeks": {
+                "type": "number",
+                "minimum": 0
+              },
+              "p90_weeks": {
+                "type": "number",
+                "minimum": 0
+              },
+              "notes": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "key_risk": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "contingency": {
+          "type": "object",
+          "required": [
+            "low_pct",
+            "high_pct",
+            "rationale"
+          ],
+          "properties": {
+            "low_pct": {
+              "type": "number",
+              "minimum": 0
+            },
+            "high_pct": {
+              "type": "number",
+              "minimum": 0
+            },
+            "rationale": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

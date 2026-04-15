@@ -1,0 +1,1418 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.synthetix.dev/render-profile/v1.0.0/schema.json",
+  "title": "Synthetix Render Profile",
+  "description": "Versioned render profile that converts a Screen Contract into a richer, contract-faithful UI using approved components, theme tokens, layout recipes, and quality gates. Presentation choices live here; business behavior remains in the Screen Contract.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "profile_schema_version",
+    "profile_version",
+    "profile_id",
+    "profile_name",
+    "status",
+    "compatibility",
+    "render_stack",
+    "tokens",
+    "component_mappings",
+    "layout_rules",
+    "state_patterns",
+    "accessibility_defaults",
+    "output_constraints",
+    "quality_gates"
+  ],
+  "properties": {
+    "profile_schema_version": {
+      "$ref": "#/$defs/semver"
+    },
+    "profile_version": {
+      "$ref": "#/$defs/semver"
+    },
+    "profile_id": {
+      "$ref": "#/$defs/idString"
+    },
+    "profile_name": {
+      "$ref": "#/$defs/nonEmptyString"
+    },
+    "description": {
+      "$ref": "#/$defs/nonEmptyString"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "active",
+        "deprecated"
+      ]
+    },
+    "visual_language": {
+      "$ref": "#/$defs/visualLanguage"
+    },
+    "compatibility": {
+      "$ref": "#/$defs/compatibility"
+    },
+    "render_stack": {
+      "$ref": "#/$defs/renderStack"
+    },
+    "preloaded_assets": {
+      "$ref": "#/$defs/preloadedAssets"
+    },
+    "tokens": {
+      "$ref": "#/$defs/designTokens"
+    },
+    "component_mappings": {
+      "$ref": "#/$defs/componentMappings"
+    },
+    "layout_rules": {
+      "$ref": "#/$defs/layoutRules"
+    },
+    "state_patterns": {
+      "$ref": "#/$defs/statePatterns"
+    },
+    "accessibility_defaults": {
+      "$ref": "#/$defs/accessibilityDefaults"
+    },
+    "output_constraints": {
+      "$ref": "#/$defs/outputConstraints"
+    },
+    "quality_gates": {
+      "$ref": "#/$defs/qualityGates"
+    },
+    "render_agent_hints": {
+      "$ref": "#/$defs/renderAgentHints"
+    },
+    "extensions": {
+      "$ref": "#/$defs/extensionMap"
+    }
+  },
+  "$defs": {
+    "semver": {
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-[0-9A-Za-z-.]+)?(?:\\+[0-9A-Za-z-.]+)?$"
+    },
+    "versionSelector": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Version or version range string, such as '1.0.0', '^1.0.0', or '~1.1'."
+    },
+    "idString": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+    },
+    "nonEmptyString": {
+      "type": "string",
+      "minLength": 1
+    },
+    "stringArray": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/nonEmptyString"
+      }
+    },
+    "extensionMap": {
+      "type": "object",
+      "description": "Escape hatch for controlled, implementation-specific extensions.",
+      "default": {},
+      "additionalProperties": true
+    },
+    "compatibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "screen_contract_versions",
+        "target_stacks"
+      ],
+      "properties": {
+        "screen_contract_versions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/versionSelector"
+          }
+        },
+        "target_stacks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/nonEmptyString"
+          }
+        },
+        "notes": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      }
+    },
+    "stackLibrary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "purpose"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "version": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "purpose": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "required": {
+          "type": "boolean",
+          "default": true
+        }
+      }
+    },
+    "renderStack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primary_framework",
+        "css_strategy",
+        "component_library"
+      ],
+      "properties": {
+        "primary_framework": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "css_strategy": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "component_library": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "form_library": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "validation_library": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "icon_library": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "libraries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/stackLibrary"
+          }
+        }
+      }
+    },
+    "preloadAsset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "asset_id",
+        "type",
+        "path",
+        "required",
+        "load_order"
+      ],
+      "properties": {
+        "asset_id": {
+          "$ref": "#/$defs/idString"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "css",
+            "package",
+            "config",
+            "template",
+            "icon-set",
+            "font",
+            "script"
+          ]
+        },
+        "path": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "load_order": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "description": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "applies_to": {
+          "$ref": "#/$defs/stringArray"
+        }
+      }
+    },
+    "preloadedAssets": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/preloadAsset"
+      }
+    },
+    "scale": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "type": "number"
+          }
+        ]
+      }
+    },
+    "colorTokens": {
+      "type": "object",
+      "required": [
+        "background",
+        "surface",
+        "surface_muted",
+        "border",
+        "text",
+        "text_muted",
+        "primary",
+        "primary_foreground",
+        "secondary",
+        "success",
+        "warning",
+        "danger",
+        "info",
+        "focus_ring"
+      ],
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      },
+      "properties": {
+        "background": {
+          "type": "string",
+          "minLength": 1
+        },
+        "surface": {
+          "type": "string",
+          "minLength": 1
+        },
+        "surface_muted": {
+          "type": "string",
+          "minLength": 1
+        },
+        "surface_raised": {
+          "type": "string",
+          "minLength": 1
+        },
+        "border": {
+          "type": "string",
+          "minLength": 1
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "text_muted": {
+          "type": "string",
+          "minLength": 1
+        },
+        "primary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "primary_foreground": {
+          "type": "string",
+          "minLength": 1
+        },
+        "secondary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "success": {
+          "type": "string",
+          "minLength": 1
+        },
+        "warning": {
+          "type": "string",
+          "minLength": 1
+        },
+        "danger": {
+          "type": "string",
+          "minLength": 1
+        },
+        "info": {
+          "type": "string",
+          "minLength": 1
+        },
+        "focus_ring": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "typographyTokens": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "font_family_body",
+        "font_family_heading",
+        "font_size_scale",
+        "line_height_scale",
+        "font_weight_scale"
+      ],
+      "properties": {
+        "font_family_body": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "font_family_heading": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "font_family_mono": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "font_size_scale": {
+          "$ref": "#/$defs/scale"
+        },
+        "line_height_scale": {
+          "$ref": "#/$defs/scale"
+        },
+        "font_weight_scale": {
+          "$ref": "#/$defs/scale"
+        }
+      }
+    },
+    "spacingTokens": {
+      "type": "object",
+      "required": [
+        "xs",
+        "sm",
+        "md",
+        "lg",
+        "xl"
+      ],
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      },
+      "properties": {
+        "xs": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sm": {
+          "type": "string",
+          "minLength": 1
+        },
+        "md": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lg": {
+          "type": "string",
+          "minLength": 1
+        },
+        "xl": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "radiusTokens": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sm",
+        "md",
+        "lg",
+        "xl",
+        "pill"
+      ],
+      "properties": {
+        "sm": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "md": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "lg": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "xl": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "pill": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      }
+    },
+    "shadowTokens": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sm",
+        "md",
+        "lg",
+        "focus"
+      ],
+      "properties": {
+        "sm": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "md": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "lg": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "focus": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      }
+    },
+    "borderTokens": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "width_default",
+        "width_emphasis",
+        "style",
+        "color"
+      ],
+      "properties": {
+        "width_default": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "width_emphasis": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "style": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "color": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      }
+    },
+    "breakpointTokens": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sm",
+        "md",
+        "lg",
+        "xl",
+        "2xl"
+      ],
+      "properties": {
+        "sm": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "md": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "lg": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "xl": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "2xl": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      }
+    },
+    "motionTokens": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "duration_fast",
+        "duration_standard",
+        "duration_slow",
+        "easing_standard",
+        "reduced_motion_policy"
+      ],
+      "properties": {
+        "duration_fast": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "duration_standard": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "duration_slow": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "easing_standard": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "reduced_motion_policy": {
+          "type": "string",
+          "enum": [
+            "respect-user-preference",
+            "disable-nonessential",
+            "none"
+          ]
+        }
+      }
+    },
+    "densityTokens": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "field_height",
+        "row_height",
+        "panel_padding",
+        "table_cell_padding_y",
+        "table_cell_padding_x"
+      ],
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "compact",
+            "comfortable",
+            "spacious"
+          ]
+        },
+        "field_height": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "row_height": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "panel_padding": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "table_cell_padding_y": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "table_cell_padding_x": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      }
+    },
+    "designTokens": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "colors",
+        "typography",
+        "spacing",
+        "radius",
+        "shadow",
+        "border",
+        "breakpoints",
+        "motion",
+        "density"
+      ],
+      "properties": {
+        "colors": {
+          "$ref": "#/$defs/colorTokens"
+        },
+        "typography": {
+          "$ref": "#/$defs/typographyTokens"
+        },
+        "spacing": {
+          "$ref": "#/$defs/spacingTokens"
+        },
+        "radius": {
+          "$ref": "#/$defs/radiusTokens"
+        },
+        "shadow": {
+          "$ref": "#/$defs/shadowTokens"
+        },
+        "border": {
+          "$ref": "#/$defs/borderTokens"
+        },
+        "breakpoints": {
+          "$ref": "#/$defs/breakpointTokens"
+        },
+        "motion": {
+          "$ref": "#/$defs/motionTokens"
+        },
+        "density": {
+          "$ref": "#/$defs/densityTokens"
+        }
+      }
+    },
+    "visualLanguage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tone",
+        "density",
+        "chrome_level",
+        "data_emphasis",
+        "border_style",
+        "motion_level"
+      ],
+      "properties": {
+        "tone": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "density": {
+          "type": "string",
+          "enum": [
+            "compact",
+            "comfortable",
+            "spacious"
+          ]
+        },
+        "chrome_level": {
+          "type": "string",
+          "enum": [
+            "minimal",
+            "subtle",
+            "assertive"
+          ]
+        },
+        "data_emphasis": {
+          "type": "string",
+          "enum": [
+            "low",
+            "balanced",
+            "high"
+          ]
+        },
+        "border_style": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "motion_level": {
+          "type": "string",
+          "enum": [
+            "none",
+            "minimal",
+            "moderate"
+          ]
+        }
+      }
+    },
+    "propValue": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "componentMapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_role",
+        "component",
+        "package",
+        "implementation_kind"
+      ],
+      "properties": {
+        "contract_role": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "component": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "package": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "implementation_kind": {
+          "type": "string",
+          "enum": [
+            "primitive",
+            "composite",
+            "template"
+          ]
+        },
+        "wrapper_component": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "allowed_variants": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/nonEmptyString"
+          }
+        },
+        "default_variant": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "slots": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/nonEmptyString"
+          }
+        },
+        "props": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/propValue"
+          }
+        },
+        "fallback_component": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "notes": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      }
+    },
+    "componentMappings": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/componentMapping"
+      }
+    },
+    "gridColumns": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "properties": {
+        "mobile": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4
+        },
+        "tablet": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4
+        },
+        "desktop": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        }
+      }
+    },
+    "pageShellRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_width",
+        "content_padding_x",
+        "content_padding_y",
+        "gutter",
+        "header_component",
+        "section_component"
+      ],
+      "properties": {
+        "max_width": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "content_padding_x": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "content_padding_y": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "gutter": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "shell_variant": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "header_component": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "section_component": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      }
+    },
+    "formLayoutRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "default_columns",
+        "label_position",
+        "helper_text_placement",
+        "required_indicator",
+        "sticky_action_bar"
+      ],
+      "properties": {
+        "default_columns": {
+          "$ref": "#/$defs/gridColumns"
+        },
+        "label_position": {
+          "type": "string",
+          "enum": [
+            "top",
+            "left"
+          ]
+        },
+        "helper_text_placement": {
+          "type": "string",
+          "enum": [
+            "below-field",
+            "inline",
+            "tooltip"
+          ]
+        },
+        "required_indicator": {
+          "type": "string",
+          "enum": [
+            "asterisk",
+            "badge-dot",
+            "text-required"
+          ]
+        },
+        "section_dividers": {
+          "type": "boolean"
+        },
+        "sticky_action_bar": {
+          "type": "boolean"
+        },
+        "action_bar_component": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "long_form_section_threshold": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "confirmation_dialog_component": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      }
+    },
+    "tableLayoutRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "filter_bar_component",
+        "table_component",
+        "row_actions_position",
+        "default_page_size",
+        "sticky_header"
+      ],
+      "properties": {
+        "filter_bar_component": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "table_component": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "toolbar_density": {
+          "type": "string",
+          "enum": [
+            "compact",
+            "comfortable",
+            "spacious"
+          ]
+        },
+        "row_actions_position": {
+          "type": "string",
+          "enum": [
+            "left",
+            "right",
+            "inline-menu"
+          ]
+        },
+        "default_page_size": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sticky_header": {
+          "type": "boolean"
+        },
+        "zebra_rows": {
+          "type": "boolean"
+        },
+        "pagination_component": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      }
+    },
+    "detailLayoutRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "desktop_mode",
+        "stack_breakpoint"
+      ],
+      "properties": {
+        "desktop_mode": {
+          "type": "string",
+          "enum": [
+            "two-column-summary-rail",
+            "two-column-equal",
+            "single-column"
+          ]
+        },
+        "stack_breakpoint": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "summary_panel_component": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      }
+    },
+    "wizardLayoutRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stepper_component",
+        "action_bar_component",
+        "keep_context_panel"
+      ],
+      "properties": {
+        "stepper_component": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "action_bar_component": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "keep_context_panel": {
+          "type": "boolean"
+        }
+      }
+    },
+    "archetypeRecipe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "archetype_id",
+        "screen_category",
+        "component_recipe",
+        "primary_regions",
+        "action_pattern"
+      ],
+      "properties": {
+        "archetype_id": {
+          "$ref": "#/$defs/idString"
+        },
+        "screen_category": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "component_recipe": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "primary_regions": {
+          "$ref": "#/$defs/stringArray"
+        },
+        "action_pattern": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "notes": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      }
+    },
+    "layoutRules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "page_shell",
+        "form_layout",
+        "table_layout"
+      ],
+      "properties": {
+        "page_shell": {
+          "$ref": "#/$defs/pageShellRule"
+        },
+        "form_layout": {
+          "$ref": "#/$defs/formLayoutRule"
+        },
+        "table_layout": {
+          "$ref": "#/$defs/tableLayoutRule"
+        },
+        "detail_layout": {
+          "$ref": "#/$defs/detailLayoutRule"
+        },
+        "wizard_layout": {
+          "$ref": "#/$defs/wizardLayoutRule"
+        },
+        "archetypes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/archetypeRecipe"
+          }
+        }
+      }
+    },
+    "statePresentation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "component",
+        "variant",
+        "show_icon",
+        "show_action",
+        "placement",
+        "description_behavior"
+      ],
+      "properties": {
+        "component": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "variant": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "title_tone": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "show_icon": {
+          "type": "boolean"
+        },
+        "show_action": {
+          "type": "boolean"
+        },
+        "placement": {
+          "type": "string",
+          "enum": [
+            "inline",
+            "section",
+            "toast",
+            "modal",
+            "banner"
+          ]
+        },
+        "description_behavior": {
+          "type": "string",
+          "enum": [
+            "none",
+            "plain-language",
+            "brief-confirmation",
+            "friendly-diagnostic",
+            "specific-and-actionable",
+            "skeleton-lines",
+            "reason-when-available"
+          ]
+        }
+      }
+    },
+    "statePatterns": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "loading",
+        "empty",
+        "error",
+        "success",
+        "validation",
+        "disabled"
+      ],
+      "properties": {
+        "loading": {
+          "$ref": "#/$defs/statePresentation"
+        },
+        "empty": {
+          "$ref": "#/$defs/statePresentation"
+        },
+        "error": {
+          "$ref": "#/$defs/statePresentation"
+        },
+        "success": {
+          "$ref": "#/$defs/statePresentation"
+        },
+        "validation": {
+          "$ref": "#/$defs/statePresentation"
+        },
+        "disabled": {
+          "$ref": "#/$defs/statePresentation"
+        },
+        "unsaved_changes": {
+          "$ref": "#/$defs/statePresentation"
+        }
+      }
+    },
+    "focusRing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "color_token",
+        "width",
+        "offset",
+        "style"
+      ],
+      "properties": {
+        "color_token": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "width": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "offset": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "style": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      }
+    },
+    "ariaLiveRegions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "form_error_summary",
+        "toast"
+      ],
+      "properties": {
+        "form_error_summary": {
+          "type": "string",
+          "enum": [
+            "off",
+            "polite",
+            "assertive"
+          ]
+        },
+        "toast": {
+          "type": "string",
+          "enum": [
+            "off",
+            "polite",
+            "assertive"
+          ]
+        },
+        "async_table_refresh": {
+          "type": "string",
+          "enum": [
+            "off",
+            "polite",
+            "assertive"
+          ]
+        }
+      }
+    },
+    "contrastTargets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "body_text",
+        "ui_components"
+      ],
+      "properties": {
+        "body_text": {
+          "type": "number",
+          "minimum": 1
+        },
+        "ui_components": {
+          "type": "number",
+          "minimum": 1
+        }
+      }
+    },
+    "accessibilityDefaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "keyboard_navigation_required",
+        "label_association_required",
+        "error_summary_enabled",
+        "touch_target_min_px",
+        "focus_ring",
+        "aria_live_regions",
+        "prefers_reduced_motion_respected",
+        "contrast_targets"
+      ],
+      "properties": {
+        "keyboard_navigation_required": {
+          "type": "boolean"
+        },
+        "label_association_required": {
+          "type": "boolean"
+        },
+        "error_summary_enabled": {
+          "type": "boolean"
+        },
+        "touch_target_min_px": {
+          "type": "integer",
+          "minimum": 24
+        },
+        "focus_ring": {
+          "$ref": "#/$defs/focusRing"
+        },
+        "aria_live_regions": {
+          "$ref": "#/$defs/ariaLiveRegions"
+        },
+        "table_keyboard_model": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "prefers_reduced_motion_respected": {
+          "type": "boolean"
+        },
+        "contrast_targets": {
+          "$ref": "#/$defs/contrastTargets"
+        }
+      }
+    },
+    "outputConstraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "approved_component_packages",
+        "raw_html_policy",
+        "allow_inline_styles",
+        "require_theme_tokens",
+        "require_responsive_layout",
+        "allow_custom_colors",
+        "allowed_layout_deviation",
+        "scaffold_annotation_tag",
+        "prohibited_patterns"
+      ],
+      "properties": {
+        "approved_component_packages": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/nonEmptyString"
+          }
+        },
+        "raw_html_policy": {
+          "type": "string",
+          "enum": [
+            "never",
+            "fallback-only",
+            "allowed"
+          ]
+        },
+        "allow_inline_styles": {
+          "type": "boolean"
+        },
+        "require_theme_tokens": {
+          "type": "boolean"
+        },
+        "require_responsive_layout": {
+          "type": "boolean"
+        },
+        "allow_custom_colors": {
+          "type": "boolean"
+        },
+        "allowed_layout_deviation": {
+          "type": "string",
+          "enum": [
+            "within-profile-only",
+            "none",
+            "open"
+          ]
+        },
+        "scaffold_annotation_tag": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "prohibited_patterns": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/nonEmptyString"
+          }
+        }
+      }
+    },
+    "qualityCriterion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "criterion_id",
+        "title",
+        "description",
+        "severity",
+        "automated"
+      ],
+      "properties": {
+        "criterion_id": {
+          "$ref": "#/$defs/idString"
+        },
+        "title": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "description": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ]
+        },
+        "automated": {
+          "type": "boolean"
+        }
+      }
+    },
+    "critiqueLoop": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled",
+        "max_passes",
+        "rubric"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "max_passes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rubric": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/nonEmptyString"
+          }
+        }
+      }
+    },
+    "qualityGates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "min_score",
+        "criteria",
+        "critique_loop"
+      ],
+      "properties": {
+        "min_score": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "criteria": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/qualityCriterion"
+          }
+        },
+        "critique_loop": {
+          "$ref": "#/$defs/critiqueLoop"
+        }
+      }
+    },
+    "renderAgentHints": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/nonEmptyString"
+      }
+    }
+  }
+}
